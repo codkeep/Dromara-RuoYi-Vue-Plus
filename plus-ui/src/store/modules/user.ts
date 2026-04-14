@@ -8,7 +8,7 @@ import { ref } from 'vue';
 
 export const useUserStore = defineStore('user', () => {
   const token = ref(getToken());
-  const name = ref('');
+  const userName = ref('');
   const nickname = ref('');
   const userId = ref<string | number>('');
   const tenantId = ref<string>('');
@@ -47,7 +47,7 @@ export const useUserStore = defineStore('user', () => {
       } else {
         roles.value = ['ROLE_DEFAULT'];
       }
-      name.value = user.userName;
+      userName.value = user.userName;
       nickname.value = user.nickName;
       avatar.value = profile;
       userId.value = user.userId;
@@ -72,6 +72,7 @@ export const useUserStore = defineStore('user', () => {
 
   return {
     userId,
+    userName,
     tenantId,
     token,
     nickname,

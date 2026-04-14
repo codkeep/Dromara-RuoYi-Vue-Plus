@@ -1,0 +1,88 @@
+{
+  "version": "1.0",
+  "timestamp": 1776145327278,
+  "projectRoot": "d:\\WorkSpace\\LandPlan",
+  "entries": [
+    {
+      "path": "ruoyi-common\\ruoyi-common-websocket\\target\\classes\\org\\dromara\\common\\websocket\\config\\WebSocketConfig.class",
+      "mtime": 1776136100875.614,
+      "size": 4513
+    },
+    {
+      "path": "ruoyi-extend\\ruoyi-snailjob-server\\target\\classes\\org\\dromara\\snailjob\\SnailJobServerApplication.class",
+      "mtime": 1776136101596.4087,
+      "size": 829
+    },
+    {
+      "path": "ruoyi-modules\\ruoyi-generator\\target\\classes\\org\\dromara\\generator\\config\\GenConfig.class",
+      "mtime": 1776136855362.597,
+      "size": 1710
+    },
+    {
+      "path": "ruoyi-modules\\ruoyi-system\\target\\classes\\org\\dromara\\system\\domain\\SysOssConfig.class",
+      "mtime": 1776136861751.871,
+      "size": 8769
+    },
+    {
+      "path": "ruoyi-modules\\ruoyi-workflow\\target\\classes\\org\\dromara\\workflow\\config\\WarmFlowConfig.class",
+      "mtime": 1776136867660.566,
+      "size": 476
+    },
+    {
+      "path": "ruoyi-admin\\target\\classes\\org\\dromara\\DromaraApplication.class",
+      "mtime": 1776136874572.5618,
+      "size": 1289
+    },
+    {
+      "path": "ruoyi-common\\ruoyi-common-core\\target\\classes\\org\\dromara\\common\\core\\config\\ValidatorConfig.class",
+      "mtime": 1776145315450.8936,
+      "size": 1913
+    },
+    {
+      "path": "ruoyi-common\\ruoyi-common-doc\\target\\classes\\org\\dromara\\common\\doc\\config\\SpringDocConfig.class",
+      "mtime": 1776145317839.0535,
+      "size": 10256
+    },
+    {
+      "path": "ruoyi-common\\ruoyi-common-json\\target\\classes\\org\\dromara\\common\\json\\config\\JacksonConfig.class",
+      "mtime": 1776145318773.6328,
+      "size": 3720
+    },
+    {
+      "path": "ruoyi-common\\ruoyi-common-redis\\target\\classes\\org\\dromara\\common\\redis\\config\\properties\\RedissonProperties$SingleServerConfig.class",
+      "mtime": 1776145320341.3755,
+      "size": 3815
+    },
+    {
+      "path": "ruoyi-common\\ruoyi-common-social\\target\\classes\\org\\dromara\\common\\social\\config\\SocialAutoConfiguration.class",
+      "mtime": 1776145321596.4983,
+      "size": 868
+    },
+    {
+      "path": "ruoyi-common\\ruoyi-common-ratelimiter\\target\\classes\\org\\dromara\\common\\ratelimiter\\config\\RateLimiterConfig.class",
+      "mtime": 1776145322417.397,
+      "size": 808
+    },
+    {
+      "path": "ruoyi-common\\ruoyi-common-mail\\target\\classes\\org\\dromara\\common\\mail\\config\\MailConfig.class",
+      "mtime": 1776145323199.1562,
+      "size": 2355
+    },
+    {
+      "path": "ruoyi-common\\ruoyi-common-satoken\\target\\classes\\org\\dromara\\common\\satoken\\config\\SaTokenConfig.class",
+      "mtime": 1776145324398.6506,
+      "size": 1469
+    },
+    {
+      "path": "ruoyi-common\\ruoyi-common-mybatis\\target\\classes\\org\\dromara\\common\\mybatis\\config\\MybatisPlusConfig.class",
+      "mtime": 1776145326060.6726,
+      "size": 4062,
+      "mapperScan": {
+        "basePackages": [
+          "${mybatis-plus.mapperPackage}"
+        ],
+        "sourceFile": "d:\\WorkSpace\\LandPlan\\ruoyi-common\\ruoyi-common-mybatis\\target\\classes\\org\\dromara\\common\\mybatis\\config\\MybatisPlusConfig.class"
+      }
+    }
+  ]
+}
