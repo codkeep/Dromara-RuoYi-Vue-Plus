@@ -346,7 +346,7 @@
 
             <dependency>
                 <groupId>org.dromara</groupId>
-                <artifactId>ruoyi-demo</artifactId>
+                <artifactId>ruoyi-app</artifactId>
                 <version>${revision}</version>
             </dependency>
 
