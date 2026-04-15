@@ -229,30 +229,29 @@
   </div>
 </template>
 
-<script setup name="Vehicle" lang="ts">
-import { listVehicle, getVehicle, delVehicle, addVehicle, updateVehicle } from '@/api/car/vehicle';
-import { VehicleVO, VehicleQuery, VehicleForm } from '@/api/car/vehicle/types';
+<script setup name="Vehicle">
+import { listVehicle, getVehicle, delVehicle, addVehicle, updateVehicle } from '@/api/app/car/vehicle';
 
-const { proxy } = getCurrentInstance() as ComponentInternalInstance;
+const { proxy } = getCurrentInstance();
 
-const vehicleList = ref<VehicleVO[]>([]);
+const vehicleList = ref([]);
 const buttonLoading = ref(false);
 const loading = ref(true);
 const showSearch = ref(true);
-const ids = ref<Array<string | number>>([]);
+const ids = ref([]);
 const single = ref(true);
 const multiple = ref(true);
 const total = ref(0);
 
-const queryFormRef = ref<ElFormInstance>();
-const vehicleFormRef = ref<ElFormInstance>();
+const queryFormRef = ref();
+const vehicleFormRef = ref();
 
-const dialog = reactive<DialogOption>({
+const dialog = reactive({
   visible: false,
   title: ''
 });
 
-const initFormData: VehicleForm = {
+const initFormData = {
   id: undefined,
   plateNo: undefined,
   brandModel: undefined,
@@ -272,7 +271,7 @@ const initFormData: VehicleForm = {
   vehicleStatus: undefined,
   remark: undefined,
 }
-const data = reactive<PageData<VehicleForm, VehicleQuery>>({
+const data = reactive({
   form: {...initFormData},
   queryParams: {
     pageNum: 1,
@@ -348,7 +347,7 @@ const resetQuery = () => {
 }
 
 /** 多选框选中数据 */
-const handleSelectionChange = (selection: VehicleVO[]) => {
+const handleSelectionChange = (selection) => {
   ids.value = selection.map(item => item.id);
   single.value = selection.length != 1;
   multiple.value = !selection.length;
@@ -362,7 +361,7 @@ const handleAdd = () => {
 }
 
 /** 修改按钮操作 */
-const handleUpdate = async (row?: VehicleVO) => {
+const handleUpdate = async (row) => {
   reset();
   const _id = row?.id || ids.value[0]
   const res = await getVehicle(_id);
@@ -373,7 +372,7 @@ const handleUpdate = async (row?: VehicleVO) => {
 
 /** 提交按钮 */
 const submitForm = () => {
-  vehicleFormRef.value?.validate(async (valid: boolean) => {
+  vehicleFormRef.value?.validate(async (valid) => {
     if (valid) {
       buttonLoading.value = true;
       if (form.value.id) {
@@ -389,7 +388,7 @@ const submitForm = () => {
 }
 
 /** 删除按钮操作 */
-const handleDelete = async (row?: VehicleVO) => {
+const handleDelete = async (row) => {
   const _ids = row?.id || ids.value;
   await proxy?.$modal.confirm('是否确认删除车辆主编号为"' + _ids + '"的数据项？').finally(() => loading.value = false);
   await delVehicle(_ids);

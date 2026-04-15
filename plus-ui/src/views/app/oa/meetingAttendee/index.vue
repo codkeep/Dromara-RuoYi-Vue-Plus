@@ -110,30 +110,29 @@
   </div>
 </template>
 
-<script setup name="MeetingAttendee" lang="ts">
-import { listMeetingAttendee, getMeetingAttendee, delMeetingAttendee, addMeetingAttendee, updateMeetingAttendee } from '@/api/oa/meetingAttendee';
-import { MeetingAttendeeVO, MeetingAttendeeQuery, MeetingAttendeeForm } from '@/api/oa/meetingAttendee/types';
+<script setup name="MeetingAttendee">
+import { listMeetingAttendee, getMeetingAttendee, delMeetingAttendee, addMeetingAttendee, updateMeetingAttendee } from '@/api/app/oa/meetingAttendee';
 
-const { proxy } = getCurrentInstance() as ComponentInternalInstance;
+const { proxy } = getCurrentInstance();
 
-const meetingAttendeeList = ref<MeetingAttendeeVO[]>([]);
+const meetingAttendeeList = ref([]);
 const buttonLoading = ref(false);
 const loading = ref(true);
 const showSearch = ref(true);
-const ids = ref<Array<string | number>>([]);
+const ids = ref([]);
 const single = ref(true);
 const multiple = ref(true);
 const total = ref(0);
 
-const queryFormRef = ref<ElFormInstance>();
-const meetingAttendeeFormRef = ref<ElFormInstance>();
+const queryFormRef = ref();
+const meetingAttendeeFormRef = ref();
 
-const dialog = reactive<DialogOption>({
+const dialog = reactive({
   visible: false,
   title: ''
 });
 
-const initFormData: MeetingAttendeeForm = {
+const initFormData = {
   id: undefined,
   meetingId: undefined,
   userId: undefined,
@@ -142,7 +141,7 @@ const initFormData: MeetingAttendeeForm = {
   rejectReason: undefined,
   remark: undefined,
 }
-const data = reactive<PageData<MeetingAttendeeForm, MeetingAttendeeQuery>>({
+const data = reactive({
   form: {...initFormData},
   queryParams: {
     pageNum: 1,
@@ -204,7 +203,7 @@ const resetQuery = () => {
 }
 
 /** 多选框选中数据 */
-const handleSelectionChange = (selection: MeetingAttendeeVO[]) => {
+const handleSelectionChange = (selection) => {
   ids.value = selection.map(item => item.id);
   single.value = selection.length != 1;
   multiple.value = !selection.length;
@@ -218,7 +217,7 @@ const handleAdd = () => {
 }
 
 /** 修改按钮操作 */
-const handleUpdate = async (row?: MeetingAttendeeVO) => {
+const handleUpdate = async (row) => {
   reset();
   const _id = row?.id || ids.value[0]
   const res = await getMeetingAttendee(_id);
@@ -229,7 +228,7 @@ const handleUpdate = async (row?: MeetingAttendeeVO) => {
 
 /** 提交按钮 */
 const submitForm = () => {
-  meetingAttendeeFormRef.value?.validate(async (valid: boolean) => {
+  meetingAttendeeFormRef.value?.validate(async (valid) => {
     if (valid) {
       buttonLoading.value = true;
       if (form.value.id) {
@@ -245,7 +244,7 @@ const submitForm = () => {
 }
 
 /** 删除按钮操作 */
-const handleDelete = async (row?: MeetingAttendeeVO) => {
+const handleDelete = async (row) => {
   const _ids = row?.id || ids.value;
   await proxy?.$modal.confirm('是否确认删除会议参会人员编号为"' + _ids + '"的数据项？').finally(() => loading.value = false);
   await delMeetingAttendee(_ids);

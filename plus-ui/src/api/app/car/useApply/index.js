@@ -1,6 +1,4 @@
 import request from '@/utils/request';
-import { AxiosPromise } from 'axios';
-import { UseApplyVO, UseApplyForm, UseApplyQuery } from '@/api/car/useApply/types';
 
 /**
  * 查询出车申请列表
@@ -8,7 +6,7 @@ import { UseApplyVO, UseApplyForm, UseApplyQuery } from '@/api/car/useApply/type
  * @returns {*}
  */
 
-export const listUseApply = (query?: UseApplyQuery): AxiosPromise<UseApplyVO[]> => {
+export const listUseApply = (query) => {
   return request({
     url: '/car/useApply/list',
     method: 'get',
@@ -20,7 +18,7 @@ export const listUseApply = (query?: UseApplyQuery): AxiosPromise<UseApplyVO[]> 
  * 查询出车申请详细
  * @param id
  */
-export const getUseApply = (id: string | number): AxiosPromise<UseApplyVO> => {
+export const getUseApply = (id) => {
   return request({
     url: '/car/useApply/' + id,
     method: 'get'
@@ -31,7 +29,7 @@ export const getUseApply = (id: string | number): AxiosPromise<UseApplyVO> => {
  * 新增出车申请
  * @param data
  */
-export const addUseApply = (data: UseApplyForm) => {
+export const addUseApply = (data) => {
   return request({
     url: '/car/useApply',
     method: 'post',
@@ -43,7 +41,7 @@ export const addUseApply = (data: UseApplyForm) => {
  * 修改出车申请
  * @param data
  */
-export const updateUseApply = (data: UseApplyForm) => {
+export const updateUseApply = (data) => {
   return request({
     url: '/car/useApply',
     method: 'put',
@@ -55,7 +53,7 @@ export const updateUseApply = (data: UseApplyForm) => {
  * 删除出车申请
  * @param id
  */
-export const delUseApply = (id: string | number | Array<string | number>) => {
+export const delUseApply = (id) => {
   return request({
     url: '/car/useApply/' + id,
     method: 'delete'

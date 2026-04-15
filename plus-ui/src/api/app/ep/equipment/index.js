@@ -1,6 +1,4 @@
 import request from '@/utils/request';
-import { AxiosPromise } from 'axios';
-import { EquipmentVO, EquipmentForm, EquipmentQuery } from '@/api/ep/equipment/types';
 
 /**
  * 查询资产主列表
@@ -8,7 +6,7 @@ import { EquipmentVO, EquipmentForm, EquipmentQuery } from '@/api/ep/equipment/t
  * @returns {*}
  */
 
-export const listEquipment = (query?: EquipmentQuery): AxiosPromise<EquipmentVO[]> => {
+export const listEquipment = (query) => {
   return request({
     url: '/ep/equipment/list',
     method: 'get',
@@ -20,7 +18,7 @@ export const listEquipment = (query?: EquipmentQuery): AxiosPromise<EquipmentVO[
  * 查询资产主详细
  * @param id
  */
-export const getEquipment = (id: string | number): AxiosPromise<EquipmentVO> => {
+export const getEquipment = (id) => {
   return request({
     url: '/ep/equipment/' + id,
     method: 'get'
@@ -31,7 +29,7 @@ export const getEquipment = (id: string | number): AxiosPromise<EquipmentVO> => 
  * 新增资产主
  * @param data
  */
-export const addEquipment = (data: EquipmentForm) => {
+export const addEquipment = (data) => {
   return request({
     url: '/ep/equipment',
     method: 'post',
@@ -43,7 +41,7 @@ export const addEquipment = (data: EquipmentForm) => {
  * 修改资产主
  * @param data
  */
-export const updateEquipment = (data: EquipmentForm) => {
+export const updateEquipment = (data) => {
   return request({
     url: '/ep/equipment',
     method: 'put',
@@ -55,7 +53,7 @@ export const updateEquipment = (data: EquipmentForm) => {
  * 删除资产主
  * @param id
  */
-export const delEquipment = (id: string | number | Array<string | number>) => {
+export const delEquipment = (id) => {
   return request({
     url: '/ep/equipment/' + id,
     method: 'delete'

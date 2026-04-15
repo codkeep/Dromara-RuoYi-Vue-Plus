@@ -10,6 +10,7 @@ import lombok.EqualsAndHashCode;
 import jakarta.validation.constraints.*;
 import java.util.Date;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import java.math.BigDecimal;
 
 /**
  * 投标主业务对象 co_bid
@@ -52,6 +53,11 @@ public class CoBidBo extends BaseEntity {
     /**
      * 招标单位联系电话
      */
+    @Pattern(
+        regexp = "^$|^(1[3-9]\\d{9}|0\\d{2,3}-?\\d{7,8})$",
+        message = "招标单位联系电话格式不正确",
+        groups = { AddGroup.class, EditGroup.class }
+    )
     private String tenderUnitContactPhone;
 
     /**
@@ -67,6 +73,11 @@ public class CoBidBo extends BaseEntity {
     /**
      * 招标代理电话
      */
+    @Pattern(
+        regexp = "^$|^(1[3-9]\\d{9}|0\\d{2,3}-?\\d{7,8})$",
+        message = "招标代理电话格式不正确",
+        groups = { AddGroup.class, EditGroup.class }
+    )
     private String tenderAgencyPhone;
 
     /**
@@ -102,7 +113,7 @@ public class CoBidBo extends BaseEntity {
     /**
      * 保证金金额
      */
-    private Long bidBondAmount;
+    private BigDecimal bidBondAmount;
 
     /**
      * 保证金形式字典项ID
@@ -113,6 +124,11 @@ public class CoBidBo extends BaseEntity {
      * 保证金状态字典项ID
      */
     private Long bidBondStatusId;
+
+    /**
+     * 附件OSS ID串
+     */
+    private String attachmentOssIds;
 
     /**
      * 备注

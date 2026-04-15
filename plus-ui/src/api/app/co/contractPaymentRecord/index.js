@@ -1,6 +1,4 @@
 import request from '@/utils/request';
-import { AxiosPromise } from 'axios';
-import { ContractPaymentRecordVO, ContractPaymentRecordForm, ContractPaymentRecordQuery } from '@/api/co/contractPaymentRecord/types';
 
 /**
  * 查询合同收付款记录列表
@@ -8,7 +6,7 @@ import { ContractPaymentRecordVO, ContractPaymentRecordForm, ContractPaymentReco
  * @returns {*}
  */
 
-export const listContractPaymentRecord = (query?: ContractPaymentRecordQuery): AxiosPromise<ContractPaymentRecordVO[]> => {
+export const listContractPaymentRecord = (query) => {
   return request({
     url: '/co/contractPaymentRecord/list',
     method: 'get',
@@ -20,7 +18,7 @@ export const listContractPaymentRecord = (query?: ContractPaymentRecordQuery): A
  * 查询合同收付款记录详细
  * @param id
  */
-export const getContractPaymentRecord = (id: string | number): AxiosPromise<ContractPaymentRecordVO> => {
+export const getContractPaymentRecord = (id) => {
   return request({
     url: '/co/contractPaymentRecord/' + id,
     method: 'get'
@@ -31,7 +29,7 @@ export const getContractPaymentRecord = (id: string | number): AxiosPromise<Cont
  * 新增合同收付款记录
  * @param data
  */
-export const addContractPaymentRecord = (data: ContractPaymentRecordForm) => {
+export const addContractPaymentRecord = (data) => {
   return request({
     url: '/co/contractPaymentRecord',
     method: 'post',
@@ -43,7 +41,7 @@ export const addContractPaymentRecord = (data: ContractPaymentRecordForm) => {
  * 修改合同收付款记录
  * @param data
  */
-export const updateContractPaymentRecord = (data: ContractPaymentRecordForm) => {
+export const updateContractPaymentRecord = (data) => {
   return request({
     url: '/co/contractPaymentRecord',
     method: 'put',
@@ -55,7 +53,7 @@ export const updateContractPaymentRecord = (data: ContractPaymentRecordForm) => 
  * 删除合同收付款记录
  * @param id
  */
-export const delContractPaymentRecord = (id: string | number | Array<string | number>) => {
+export const delContractPaymentRecord = (id) => {
   return request({
     url: '/co/contractPaymentRecord/' + id,
     method: 'delete'

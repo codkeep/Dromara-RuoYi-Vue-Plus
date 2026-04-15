@@ -1,6 +1,7 @@
 package org.dromara.app.co.service;
 
 import org.dromara.app.co.domain.vo.CoBidVo;
+import org.dromara.app.co.domain.vo.CoBidSummaryVo;
 import org.dromara.app.co.domain.bo.CoBidBo;
 import org.dromara.common.mybatis.core.page.TableDataInfo;
 import org.dromara.common.mybatis.core.page.PageQuery;
@@ -40,6 +41,14 @@ public interface ICoBidService {
      * @return 投标主列表
      */
     List<CoBidVo> queryList(CoBidBo bo);
+
+    /**
+     * 查询投标管理统计
+     *
+     * @param bo 查询条件
+     * @return 统计结果
+     */
+    CoBidSummaryVo querySummary(CoBidBo bo);
 
     /**
      * 新增投标主

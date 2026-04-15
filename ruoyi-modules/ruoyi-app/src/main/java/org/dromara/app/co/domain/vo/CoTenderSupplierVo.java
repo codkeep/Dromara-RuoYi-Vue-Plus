@@ -3,14 +3,12 @@ package org.dromara.app.co.domain.vo;
 import org.dromara.app.co.domain.CoTenderSupplier;
 import cn.idev.excel.annotation.ExcelIgnoreUnannotated;
 import cn.idev.excel.annotation.ExcelProperty;
-import org.dromara.common.excel.annotation.ExcelDictFormat;
-import org.dromara.common.excel.convert.ExcelDictConvert;
 import io.github.linpeilie.annotations.AutoMapper;
 import lombok.Data;
 
 import java.io.Serial;
 import java.io.Serializable;
-import java.util.Date;
+import java.util.List;
 
 
 
@@ -75,6 +73,21 @@ public class CoTenderSupplierVo implements Serializable {
      */
     @ExcelProperty(value = "备注")
     private String remark;
+
+    /**
+     * 是否为中标供应商（页面辅助字段）
+     */
+    private Boolean winningSupplier;
+
+    /**
+     * 资质文件（页面辅助字段）
+     */
+    private List<String> qualificationFiles;
+
+    /**
+     * 投标文件（页面辅助字段）
+     */
+    private List<String> bidFiles;
 
 
 }

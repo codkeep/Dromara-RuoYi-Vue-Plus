@@ -1,6 +1,4 @@
 import request from '@/utils/request';
-import { AxiosPromise } from 'axios';
-import { ReturnRecordVO, ReturnRecordForm, ReturnRecordQuery } from '@/api/car/returnRecord/types';
 
 /**
  * 查询还车登记列表
@@ -8,7 +6,7 @@ import { ReturnRecordVO, ReturnRecordForm, ReturnRecordQuery } from '@/api/car/r
  * @returns {*}
  */
 
-export const listReturnRecord = (query?: ReturnRecordQuery): AxiosPromise<ReturnRecordVO[]> => {
+export const listReturnRecord = (query) => {
   return request({
     url: '/car/returnRecord/list',
     method: 'get',
@@ -20,7 +18,7 @@ export const listReturnRecord = (query?: ReturnRecordQuery): AxiosPromise<Return
  * 查询还车登记详细
  * @param id
  */
-export const getReturnRecord = (id: string | number): AxiosPromise<ReturnRecordVO> => {
+export const getReturnRecord = (id) => {
   return request({
     url: '/car/returnRecord/' + id,
     method: 'get'
@@ -31,7 +29,7 @@ export const getReturnRecord = (id: string | number): AxiosPromise<ReturnRecordV
  * 新增还车登记
  * @param data
  */
-export const addReturnRecord = (data: ReturnRecordForm) => {
+export const addReturnRecord = (data) => {
   return request({
     url: '/car/returnRecord',
     method: 'post',
@@ -43,7 +41,7 @@ export const addReturnRecord = (data: ReturnRecordForm) => {
  * 修改还车登记
  * @param data
  */
-export const updateReturnRecord = (data: ReturnRecordForm) => {
+export const updateReturnRecord = (data) => {
   return request({
     url: '/car/returnRecord',
     method: 'put',
@@ -55,7 +53,7 @@ export const updateReturnRecord = (data: ReturnRecordForm) => {
  * 删除还车登记
  * @param id
  */
-export const delReturnRecord = (id: string | number | Array<string | number>) => {
+export const delReturnRecord = (id) => {
   return request({
     url: '/car/returnRecord/' + id,
     method: 'delete'

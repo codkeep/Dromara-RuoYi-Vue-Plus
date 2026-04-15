@@ -1,6 +1,4 @@
 import request from '@/utils/request';
-import { AxiosPromise } from 'axios';
-import { TenderVO, TenderForm, TenderQuery } from '@/api/co/tender/types';
 
 /**
  * 查询招标主列表
@@ -8,7 +6,7 @@ import { TenderVO, TenderForm, TenderQuery } from '@/api/co/tender/types';
  * @returns {*}
  */
 
-export const listTender = (query?: TenderQuery): AxiosPromise<TenderVO[]> => {
+export const listTender = (query) => {
   return request({
     url: '/co/tender/list',
     method: 'get',
@@ -20,7 +18,7 @@ export const listTender = (query?: TenderQuery): AxiosPromise<TenderVO[]> => {
  * 查询招标主详细
  * @param id
  */
-export const getTender = (id: string | number): AxiosPromise<TenderVO> => {
+export const getTender = (id) => {
   return request({
     url: '/co/tender/' + id,
     method: 'get'
@@ -31,7 +29,7 @@ export const getTender = (id: string | number): AxiosPromise<TenderVO> => {
  * 新增招标主
  * @param data
  */
-export const addTender = (data: TenderForm) => {
+export const addTender = (data) => {
   return request({
     url: '/co/tender',
     method: 'post',
@@ -43,7 +41,7 @@ export const addTender = (data: TenderForm) => {
  * 修改招标主
  * @param data
  */
-export const updateTender = (data: TenderForm) => {
+export const updateTender = (data) => {
   return request({
     url: '/co/tender',
     method: 'put',
@@ -55,7 +53,7 @@ export const updateTender = (data: TenderForm) => {
  * 删除招标主
  * @param id
  */
-export const delTender = (id: string | number | Array<string | number>) => {
+export const delTender = (id) => {
   return request({
     url: '/co/tender/' + id,
     method: 'delete'

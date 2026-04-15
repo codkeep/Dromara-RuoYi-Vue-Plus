@@ -200,30 +200,29 @@
   </div>
 </template>
 
-<script setup name="Contract" lang="ts">
+<script setup name="Contract">
 import { listContract, getContract, delContract, addContract, updateContract } from '@/api/app/co/contract';
-import { ContractVO, ContractQuery, ContractForm } from '@/api/app/co/contract/types';
 
-const { proxy } = getCurrentInstance() as ComponentInternalInstance;
+const { proxy } = getCurrentInstance();
 
-const contractList = ref<ContractVO[]>([]);
+const contractList = ref([]);
 const buttonLoading = ref(false);
 const loading = ref(true);
 const showSearch = ref(true);
-const ids = ref<Array<string | number>>([]);
+const ids = ref([]);
 const single = ref(true);
 const multiple = ref(true);
 const total = ref(0);
 
-const queryFormRef = ref<ElFormInstance>();
-const contractFormRef = ref<ElFormInstance>();
+const queryFormRef = ref();
+const contractFormRef = ref();
 
-const dialog = reactive<DialogOption>({
+const dialog = reactive({
   visible: false,
   title: ''
 });
 
-const initFormData: ContractForm = {
+const initFormData = {
   id: undefined,
   contractCategory: undefined,
   contractName: undefined,
@@ -244,7 +243,7 @@ const initFormData: ContractForm = {
   signDate: undefined,
   remark: undefined,
 }
-const data = reactive<PageData<ContractForm, ContractQuery>>({
+const data = reactive({
   form: {...initFormData},
   queryParams: {
     pageNum: 1,
@@ -321,7 +320,7 @@ const resetQuery = () => {
 }
 
 /** 多选框选中数据 */
-const handleSelectionChange = (selection: ContractVO[]) => {
+const handleSelectionChange = (selection) => {
   ids.value = selection.map(item => item.id);
   single.value = selection.length != 1;
   multiple.value = !selection.length;
@@ -335,7 +334,7 @@ const handleAdd = () => {
 }
 
 /** 修改按钮操作 */
-const handleUpdate = async (row?: ContractVO) => {
+const handleUpdate = async (row) => {
   reset();
   const _id = row?.id || ids.value[0]
   const res = await getContract(_id);
@@ -346,7 +345,7 @@ const handleUpdate = async (row?: ContractVO) => {
 
 /** 提交按钮 */
 const submitForm = () => {
-  contractFormRef.value?.validate(async (valid: boolean) => {
+  contractFormRef.value?.validate(async (valid) => {
     if (valid) {
       buttonLoading.value = true;
       if (form.value.id) {
@@ -362,7 +361,7 @@ const submitForm = () => {
 }
 
 /** 删除按钮操作 */
-const handleDelete = async (row?: ContractVO) => {
+const handleDelete = async (row) => {
   const _ids = row?.id || ids.value;
   await proxy?.$modal.confirm('是否确认删除公司合同编号为"' + _ids + '"的数据项？').finally(() => loading.value = false);
   await delContract(_ids);

@@ -1,6 +1,4 @@
 import request from '@/utils/request';
-import { AxiosPromise } from 'axios';
-import { ContractVO, ContractForm, ContractQuery } from '@/api/co/contract/types';
 
 /**
  * 查询公司合同列表
@@ -8,7 +6,7 @@ import { ContractVO, ContractForm, ContractQuery } from '@/api/co/contract/types
  * @returns {*}
  */
 
-export const listContract = (query?: ContractQuery): AxiosPromise<ContractVO[]> => {
+export const listContract = (query) => {
   return request({
     url: '/co/contract/list',
     method: 'get',
@@ -20,7 +18,7 @@ export const listContract = (query?: ContractQuery): AxiosPromise<ContractVO[]> 
  * 查询公司合同详细
  * @param id
  */
-export const getContract = (id: string | number): AxiosPromise<ContractVO> => {
+export const getContract = (id) => {
   return request({
     url: '/co/contract/' + id,
     method: 'get'
@@ -31,7 +29,7 @@ export const getContract = (id: string | number): AxiosPromise<ContractVO> => {
  * 新增公司合同
  * @param data
  */
-export const addContract = (data: ContractForm) => {
+export const addContract = (data) => {
   return request({
     url: '/co/contract',
     method: 'post',
@@ -43,7 +41,7 @@ export const addContract = (data: ContractForm) => {
  * 修改公司合同
  * @param data
  */
-export const updateContract = (data: ContractForm) => {
+export const updateContract = (data) => {
   return request({
     url: '/co/contract',
     method: 'put',
@@ -55,7 +53,7 @@ export const updateContract = (data: ContractForm) => {
  * 删除公司合同
  * @param id
  */
-export const delContract = (id: string | number | Array<string | number>) => {
+export const delContract = (id) => {
   return request({
     url: '/co/contract/' + id,
     method: 'delete'

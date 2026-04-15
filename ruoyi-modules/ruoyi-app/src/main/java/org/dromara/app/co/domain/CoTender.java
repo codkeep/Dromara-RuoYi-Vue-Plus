@@ -4,10 +4,10 @@ import org.dromara.common.tenant.core.TenantEntity;
 import com.baomidou.mybatisplus.annotation.*;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-import java.util.Date;
-import com.fasterxml.jackson.annotation.JsonFormat;
 
 import java.io.Serial;
+import java.math.BigDecimal;
+import java.util.Date;
 
 /**
  * 招标主对象 co_tender
@@ -72,7 +72,7 @@ public class CoTender extends TenantEntity {
     /**
      * 中标价格（元）
      */
-    private Long winningPrice;
+    private BigDecimal winningPrice;
 
     /**
      * 备注

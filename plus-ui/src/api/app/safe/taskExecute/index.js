@@ -1,6 +1,4 @@
 import request from '@/utils/request';
-import { AxiosPromise } from 'axios';
-import { TaskExecuteVO, TaskExecuteForm, TaskExecuteQuery } from '@/api/safe/taskExecute/types';
 
 /**
  * 查询安全任务执行记录列表
@@ -8,7 +6,7 @@ import { TaskExecuteVO, TaskExecuteForm, TaskExecuteQuery } from '@/api/safe/tas
  * @returns {*}
  */
 
-export const listTaskExecute = (query?: TaskExecuteQuery): AxiosPromise<TaskExecuteVO[]> => {
+export const listTaskExecute = (query) => {
   return request({
     url: '/safe/taskExecute/list',
     method: 'get',
@@ -20,7 +18,7 @@ export const listTaskExecute = (query?: TaskExecuteQuery): AxiosPromise<TaskExec
  * 查询安全任务执行记录详细
  * @param id
  */
-export const getTaskExecute = (id: string | number): AxiosPromise<TaskExecuteVO> => {
+export const getTaskExecute = (id) => {
   return request({
     url: '/safe/taskExecute/' + id,
     method: 'get'
@@ -31,7 +29,7 @@ export const getTaskExecute = (id: string | number): AxiosPromise<TaskExecuteVO>
  * 新增安全任务执行记录
  * @param data
  */
-export const addTaskExecute = (data: TaskExecuteForm) => {
+export const addTaskExecute = (data) => {
   return request({
     url: '/safe/taskExecute',
     method: 'post',
@@ -43,7 +41,7 @@ export const addTaskExecute = (data: TaskExecuteForm) => {
  * 修改安全任务执行记录
  * @param data
  */
-export const updateTaskExecute = (data: TaskExecuteForm) => {
+export const updateTaskExecute = (data) => {
   return request({
     url: '/safe/taskExecute',
     method: 'put',
@@ -55,7 +53,7 @@ export const updateTaskExecute = (data: TaskExecuteForm) => {
  * 删除安全任务执行记录
  * @param id
  */
-export const delTaskExecute = (id: string | number | Array<string | number>) => {
+export const delTaskExecute = (id) => {
   return request({
     url: '/safe/taskExecute/' + id,
     method: 'delete'

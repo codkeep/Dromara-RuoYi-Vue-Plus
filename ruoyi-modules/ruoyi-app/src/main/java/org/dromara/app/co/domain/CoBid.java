@@ -8,6 +8,7 @@ import java.util.Date;
 import com.fasterxml.jackson.annotation.JsonFormat;
 
 import java.io.Serial;
+import java.math.BigDecimal;
 
 /**
  * 投标主对象 co_bid
@@ -102,7 +103,7 @@ public class CoBid extends TenantEntity {
     /**
      * 保证金金额
      */
-    private Long bidBondAmount;
+    private BigDecimal bidBondAmount;
 
     /**
      * 保证金形式字典项ID
@@ -113,6 +114,11 @@ public class CoBid extends TenantEntity {
      * 保证金状态字典项ID
      */
     private Long bidBondStatusId;
+
+    /**
+     * 附件OSS ID串
+     */
+    private String attachmentOssIds;
 
     /**
      * 备注

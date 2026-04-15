@@ -1,6 +1,4 @@
 import request from '@/utils/request';
-import { AxiosPromise } from 'axios';
-import { SubcontractorEvaluationVO, SubcontractorEvaluationForm, SubcontractorEvaluationQuery } from '@/api/co/subcontractorEvaluation/types';
 
 /**
  * 查询分包商综合评价列表
@@ -8,7 +6,7 @@ import { SubcontractorEvaluationVO, SubcontractorEvaluationForm, SubcontractorEv
  * @returns {*}
  */
 
-export const listSubcontractorEvaluation = (query?: SubcontractorEvaluationQuery): AxiosPromise<SubcontractorEvaluationVO[]> => {
+export const listSubcontractorEvaluation = (query) => {
   return request({
     url: '/co/subcontractorEvaluation/list',
     method: 'get',
@@ -20,7 +18,7 @@ export const listSubcontractorEvaluation = (query?: SubcontractorEvaluationQuery
  * 查询分包商综合评价详细
  * @param id
  */
-export const getSubcontractorEvaluation = (id: string | number): AxiosPromise<SubcontractorEvaluationVO> => {
+export const getSubcontractorEvaluation = (id) => {
   return request({
     url: '/co/subcontractorEvaluation/' + id,
     method: 'get'
@@ -31,7 +29,7 @@ export const getSubcontractorEvaluation = (id: string | number): AxiosPromise<Su
  * 新增分包商综合评价
  * @param data
  */
-export const addSubcontractorEvaluation = (data: SubcontractorEvaluationForm) => {
+export const addSubcontractorEvaluation = (data) => {
   return request({
     url: '/co/subcontractorEvaluation',
     method: 'post',
@@ -43,7 +41,7 @@ export const addSubcontractorEvaluation = (data: SubcontractorEvaluationForm) =>
  * 修改分包商综合评价
  * @param data
  */
-export const updateSubcontractorEvaluation = (data: SubcontractorEvaluationForm) => {
+export const updateSubcontractorEvaluation = (data) => {
   return request({
     url: '/co/subcontractorEvaluation',
     method: 'put',
@@ -55,7 +53,7 @@ export const updateSubcontractorEvaluation = (data: SubcontractorEvaluationForm)
  * 删除分包商综合评价
  * @param id
  */
-export const delSubcontractorEvaluation = (id: string | number | Array<string | number>) => {
+export const delSubcontractorEvaluation = (id) => {
   return request({
     url: '/co/subcontractorEvaluation/' + id,
     method: 'delete'

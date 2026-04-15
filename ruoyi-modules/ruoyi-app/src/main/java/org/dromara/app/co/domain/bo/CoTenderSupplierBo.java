@@ -9,6 +9,8 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import jakarta.validation.constraints.*;
 
+import java.util.List;
+
 /**
  * 招标供应商业务对象 co_tender_supplier
  *
@@ -62,6 +64,21 @@ public class CoTenderSupplierBo extends BaseEntity {
      * 备注
      */
     private String remark;
+
+    /**
+     * 是否为中标供应商（页面辅助字段）
+     */
+    private Boolean winningSupplier;
+
+    /**
+     * 资质文件（页面辅助字段）
+     */
+    private List<String> qualificationFiles;
+
+    /**
+     * 投标文件（页面辅助字段）
+     */
+    private List<String> bidFiles;
 
 
 }

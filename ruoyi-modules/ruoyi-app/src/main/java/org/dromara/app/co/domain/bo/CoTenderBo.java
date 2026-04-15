@@ -8,8 +8,9 @@ import io.github.linpeilie.annotations.AutoMapper;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import jakarta.validation.constraints.*;
+import java.math.BigDecimal;
 import java.util.Date;
-import com.fasterxml.jackson.annotation.JsonFormat;
+import java.util.List;
 
 /**
  * 招标主业务对象 co_tender
@@ -72,12 +73,22 @@ public class CoTenderBo extends BaseEntity {
     /**
      * 中标价格（元）
      */
-    private Long winningPrice;
+    private BigDecimal winningPrice;
 
     /**
      * 备注
      */
     private String remark;
+
+    /**
+     * 招标状态（页面筛选辅助字段）
+     */
+    private String bidStatus;
+
+    /**
+     * 供应商列表
+     */
+    private List<CoTenderSupplierBo> supplierList;
 
 
 }

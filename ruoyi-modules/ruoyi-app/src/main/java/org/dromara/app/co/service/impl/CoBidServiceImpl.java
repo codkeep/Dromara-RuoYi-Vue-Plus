@@ -2,6 +2,7 @@ package org.dromara.app.co.service.impl;
 
 import org.dromara.common.core.utils.MapstructUtils;
 import org.dromara.common.core.utils.StringUtils;
+import org.dromara.common.core.exception.ServiceException;
 import org.dromara.common.mybatis.core.page.TableDataInfo;
 import org.dromara.common.mybatis.core.page.PageQuery;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -11,14 +12,19 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.dromara.app.co.domain.bo.CoBidBo;
+import org.dromara.app.co.domain.vo.CoBidSummaryVo;
 import org.dromara.app.co.domain.vo.CoBidVo;
 import org.dromara.app.co.domain.CoBid;
 import org.dromara.app.co.mapper.CoBidMapper;
 import org.dromara.app.co.service.ICoBidService;
 
+import java.math.BigDecimal;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.Collection;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * 投标主Service业务层处理
@@ -30,6 +36,11 @@ import java.util.Collection;
 @RequiredArgsConstructor
 @Service
 public class CoBidServiceImpl implements ICoBidService {
+
+    private static final Long BID_STATUS_UNKNOWN = 0L;
+    private static final Long BID_STATUS_NOT_WON = 1L;
+    private static final Long BID_STATUS_WON = 2L;
+    private static final Pattern AMOUNT_PATTERN = Pattern.compile("(\\d+(?:\\.\\d+)?)");
 
     private final CoBidMapper baseMapper;
 
@@ -70,28 +81,80 @@ public class CoBidServiceImpl implements ICoBidService {
         return baseMapper.selectVoList(lqw);
     }
 
+    @Override
+    public CoBidSummaryVo querySummary(CoBidBo bo) {
+        LambdaQueryWrapper<CoBid> lqw = buildQueryWrapper(bo);
+        List<CoBid> list = baseMapper.selectList(lqw);
+        CoBidSummaryVo summary = new CoBidSummaryVo();
+        summary.setTotalCount((long) list.size());
+        summary.setWonAmountTotal(BigDecimal.ZERO);
+        for (CoBid item : list) {
+            Long bidStatusId = item.getBidStatusId();
+            if (!isWonStatus(bidStatusId)) {
+                summary.setActiveCount(summary.getActiveCount() + 1);
+            }
+            if (bidStatusId == null || BID_STATUS_UNKNOWN.equals(bidStatusId)) {
+                summary.setProgressingCount(summary.getProgressingCount() + 1);
+            }
+            if (isWonStatus(bidStatusId)) {
+                summary.setWonCount(summary.getWonCount() + 1);
+                summary.setWonAmountTotal(summary.getWonAmountTotal().add(extractAmount(item.getQuoteInfo())));
+            }
+        }
+        return summary;
+    }
+
     private LambdaQueryWrapper<CoBid> buildQueryWrapper(CoBidBo bo) {
         Map<String, Object> params = bo.getParams();
         LambdaQueryWrapper<CoBid> lqw = Wrappers.lambdaQuery();
-        lqw.orderByAsc(CoBid::getId);
+        lqw.orderByDesc(CoBid::getId);
         lqw.like(StringUtils.isNotBlank(bo.getProjectName()), CoBid::getProjectName, bo.getProjectName());
-        lqw.eq(StringUtils.isNotBlank(bo.getProjectCode()), CoBid::getProjectCode, bo.getProjectCode());
-        lqw.eq(StringUtils.isNotBlank(bo.getTenderUnit()), CoBid::getTenderUnit, bo.getTenderUnit());
-        lqw.eq(StringUtils.isNotBlank(bo.getTenderUnitContactPerson()), CoBid::getTenderUnitContactPerson, bo.getTenderUnitContactPerson());
-        lqw.eq(StringUtils.isNotBlank(bo.getTenderUnitContactPhone()), CoBid::getTenderUnitContactPhone, bo.getTenderUnitContactPhone());
-        lqw.eq(StringUtils.isNotBlank(bo.getTenderAgency()), CoBid::getTenderAgency, bo.getTenderAgency());
-        lqw.eq(StringUtils.isNotBlank(bo.getTenderAgencyContactPerson()), CoBid::getTenderAgencyContactPerson, bo.getTenderAgencyContactPerson());
-        lqw.eq(StringUtils.isNotBlank(bo.getTenderAgencyPhone()), CoBid::getTenderAgencyPhone, bo.getTenderAgencyPhone());
+        lqw.like(StringUtils.isNotBlank(bo.getProjectCode()), CoBid::getProjectCode, bo.getProjectCode());
+        lqw.like(StringUtils.isNotBlank(bo.getTenderUnit()), CoBid::getTenderUnit, bo.getTenderUnit());
+        lqw.like(StringUtils.isNotBlank(bo.getTenderUnitContactPerson()), CoBid::getTenderUnitContactPerson, bo.getTenderUnitContactPerson());
+        lqw.like(StringUtils.isNotBlank(bo.getTenderUnitContactPhone()), CoBid::getTenderUnitContactPhone, bo.getTenderUnitContactPhone());
+        lqw.like(StringUtils.isNotBlank(bo.getTenderAgency()), CoBid::getTenderAgency, bo.getTenderAgency());
+        lqw.like(StringUtils.isNotBlank(bo.getTenderAgencyContactPerson()), CoBid::getTenderAgencyContactPerson, bo.getTenderAgencyContactPerson());
+        lqw.like(StringUtils.isNotBlank(bo.getTenderAgencyPhone()), CoBid::getTenderAgencyPhone, bo.getTenderAgencyPhone());
         lqw.eq(bo.getProjectManagerId() != null, CoBid::getProjectManagerId, bo.getProjectManagerId());
-        lqw.eq(StringUtils.isNotBlank(bo.getProjectDesc()), CoBid::getProjectDesc, bo.getProjectDesc());
+        lqw.like(StringUtils.isNotBlank(bo.getProjectDesc()), CoBid::getProjectDesc, bo.getProjectDesc());
         lqw.eq(bo.getRegistrationDeadline() != null, CoBid::getRegistrationDeadline, bo.getRegistrationDeadline());
         lqw.eq(bo.getBidOpenTime() != null, CoBid::getBidOpenTime, bo.getBidOpenTime());
-        lqw.eq(StringUtils.isNotBlank(bo.getQuoteInfo()), CoBid::getQuoteInfo, bo.getQuoteInfo());
+        lqw.like(StringUtils.isNotBlank(bo.getQuoteInfo()), CoBid::getQuoteInfo, bo.getQuoteInfo());
         lqw.eq(bo.getBidStatusId() != null, CoBid::getBidStatusId, bo.getBidStatusId());
         lqw.eq(bo.getBidBondAmount() != null, CoBid::getBidBondAmount, bo.getBidBondAmount());
         lqw.eq(bo.getBidBondFormId() != null, CoBid::getBidBondFormId, bo.getBidBondFormId());
         lqw.eq(bo.getBidBondStatusId() != null, CoBid::getBidBondStatusId, bo.getBidBondStatusId());
+        applyBidOpenTimeRangeFilter(lqw, params);
         return lqw;
+    }
+
+    private void applyBidOpenTimeRangeFilter(LambdaQueryWrapper<CoBid> lqw, Map<String, Object> params) {
+        if (params == null || params.isEmpty()) {
+            return;
+        }
+        Date beginBidOpenTime = parseParamDate(params.get("beginBidOpenTime"));
+        Date endBidOpenTime = parseParamDate(params.get("endBidOpenTime"));
+        if (beginBidOpenTime != null) {
+            lqw.ge(CoBid::getBidOpenTime, beginBidOpenTime);
+        }
+        if (endBidOpenTime != null) {
+            lqw.le(CoBid::getBidOpenTime, endBidOpenTime);
+        }
+    }
+
+    private Date parseParamDate(Object value) {
+        if (value instanceof Date date) {
+            return date;
+        }
+        if (value instanceof String str && StringUtils.isNotBlank(str)) {
+            try {
+                return java.sql.Timestamp.valueOf(str.replace("T", " "));
+            } catch (IllegalArgumentException ignored) {
+                return null;
+            }
+        }
+        return null;
     }
 
     /**
@@ -128,7 +191,13 @@ public class CoBidServiceImpl implements ICoBidService {
      * 保存前的数据校验
      */
     private void validEntityBeforeSave(CoBid entity){
-        //TODO 做一些数据校验,如唯一约束
+        if (entity.getRegistrationDeadline() != null && entity.getBidOpenTime() != null
+            && entity.getRegistrationDeadline().after(entity.getBidOpenTime())) {
+            throw new ServiceException("报名截止时间不能晚于开标日期");
+        }
+        if (entity.getAttachmentOssIds() != null) {
+            entity.setAttachmentOssIds(entity.getAttachmentOssIds().trim());
+        }
     }
 
     /**
@@ -144,5 +213,24 @@ public class CoBidServiceImpl implements ICoBidService {
             //TODO 做一些业务上的校验,判断是否需要校验
         }
         return baseMapper.deleteByIds(ids) > 0;
+    }
+
+    private boolean isWonStatus(Long bidStatusId) {
+        return BID_STATUS_WON.equals(bidStatusId);
+    }
+
+    private BigDecimal extractAmount(String text) {
+        if (StringUtils.isBlank(text)) {
+            return BigDecimal.ZERO;
+        }
+        Matcher matcher = AMOUNT_PATTERN.matcher(text.replace(",", ""));
+        if (!matcher.find()) {
+            return BigDecimal.ZERO;
+        }
+        try {
+            return new BigDecimal(matcher.group(1));
+        } catch (NumberFormatException ex) {
+            return BigDecimal.ZERO;
+        }
     }
 }

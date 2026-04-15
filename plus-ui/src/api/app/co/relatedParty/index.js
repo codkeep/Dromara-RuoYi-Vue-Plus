@@ -1,6 +1,4 @@
 import request from '@/utils/request';
-import { AxiosPromise } from 'axios';
-import { RelatedPartyVO, RelatedPartyForm, RelatedPartyQuery } from '@/api/co/relatedParty/types';
 
 /**
  * 查询相关方信息列表
@@ -8,7 +6,7 @@ import { RelatedPartyVO, RelatedPartyForm, RelatedPartyQuery } from '@/api/co/re
  * @returns {*}
  */
 
-export const listRelatedParty = (query?: RelatedPartyQuery): AxiosPromise<RelatedPartyVO[]> => {
+export const listRelatedParty = (query) => {
   return request({
     url: '/co/relatedParty/list',
     method: 'get',
@@ -20,7 +18,7 @@ export const listRelatedParty = (query?: RelatedPartyQuery): AxiosPromise<Relate
  * 查询相关方信息详细
  * @param id
  */
-export const getRelatedParty = (id: string | number): AxiosPromise<RelatedPartyVO> => {
+export const getRelatedParty = (id) => {
   return request({
     url: '/co/relatedParty/' + id,
     method: 'get'
@@ -31,7 +29,7 @@ export const getRelatedParty = (id: string | number): AxiosPromise<RelatedPartyV
  * 新增相关方信息
  * @param data
  */
-export const addRelatedParty = (data: RelatedPartyForm) => {
+export const addRelatedParty = (data) => {
   return request({
     url: '/co/relatedParty',
     method: 'post',
@@ -43,7 +41,7 @@ export const addRelatedParty = (data: RelatedPartyForm) => {
  * 修改相关方信息
  * @param data
  */
-export const updateRelatedParty = (data: RelatedPartyForm) => {
+export const updateRelatedParty = (data) => {
   return request({
     url: '/co/relatedParty',
     method: 'put',
@@ -55,7 +53,7 @@ export const updateRelatedParty = (data: RelatedPartyForm) => {
  * 删除相关方信息
  * @param id
  */
-export const delRelatedParty = (id: string | number | Array<string | number>) => {
+export const delRelatedParty = (id) => {
   return request({
     url: '/co/relatedParty/' + id,
     method: 'delete'

@@ -107,30 +107,29 @@
   </div>
 </template>
 
-<script setup name="TaskExecute" lang="ts">
-import { listTaskExecute, getTaskExecute, delTaskExecute, addTaskExecute, updateTaskExecute } from '@/api/safe/taskExecute';
-import { TaskExecuteVO, TaskExecuteQuery, TaskExecuteForm } from '@/api/safe/taskExecute/types';
+<script setup name="TaskExecute">
+import { listTaskExecute, getTaskExecute, delTaskExecute, addTaskExecute, updateTaskExecute } from '@/api/app/safe/taskExecute';
 
-const { proxy } = getCurrentInstance() as ComponentInternalInstance;
+const { proxy } = getCurrentInstance();
 
-const taskExecuteList = ref<TaskExecuteVO[]>([]);
+const taskExecuteList = ref([]);
 const buttonLoading = ref(false);
 const loading = ref(true);
 const showSearch = ref(true);
-const ids = ref<Array<string | number>>([]);
+const ids = ref([]);
 const single = ref(true);
 const multiple = ref(true);
 const total = ref(0);
 
-const queryFormRef = ref<ElFormInstance>();
-const taskExecuteFormRef = ref<ElFormInstance>();
+const queryFormRef = ref();
+const taskExecuteFormRef = ref();
 
-const dialog = reactive<DialogOption>({
+const dialog = reactive({
   visible: false,
   title: ''
 });
 
-const initFormData: TaskExecuteForm = {
+const initFormData = {
   id: undefined,
   taskId: undefined,
   executorUserId: undefined,
@@ -139,7 +138,7 @@ const initFormData: TaskExecuteForm = {
   recordStatus: undefined,
   remark: undefined,
 }
-const data = reactive<PageData<TaskExecuteForm, TaskExecuteQuery>>({
+const data = reactive({
   form: {...initFormData},
   queryParams: {
     pageNum: 1,
@@ -204,7 +203,7 @@ const resetQuery = () => {
 }
 
 /** 多选框选中数据 */
-const handleSelectionChange = (selection: TaskExecuteVO[]) => {
+const handleSelectionChange = (selection) => {
   ids.value = selection.map(item => item.id);
   single.value = selection.length != 1;
   multiple.value = !selection.length;
@@ -218,7 +217,7 @@ const handleAdd = () => {
 }
 
 /** 修改按钮操作 */
-const handleUpdate = async (row?: TaskExecuteVO) => {
+const handleUpdate = async (row) => {
   reset();
   const _id = row?.id || ids.value[0]
   const res = await getTaskExecute(_id);
@@ -229,7 +228,7 @@ const handleUpdate = async (row?: TaskExecuteVO) => {
 
 /** 提交按钮 */
 const submitForm = () => {
-  taskExecuteFormRef.value?.validate(async (valid: boolean) => {
+  taskExecuteFormRef.value?.validate(async (valid) => {
     if (valid) {
       buttonLoading.value = true;
       if (form.value.id) {
@@ -245,7 +244,7 @@ const submitForm = () => {
 }
 
 /** 删除按钮操作 */
-const handleDelete = async (row?: TaskExecuteVO) => {
+const handleDelete = async (row) => {
   const _ids = row?.id || ids.value;
   await proxy?.$modal.confirm('是否确认删除安全任务执行记录编号为"' + _ids + '"的数据项？').finally(() => loading.value = false);
   await delTaskExecute(_ids);

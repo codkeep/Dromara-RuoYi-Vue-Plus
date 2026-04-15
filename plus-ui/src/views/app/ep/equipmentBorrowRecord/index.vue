@@ -174,30 +174,29 @@
   </div>
 </template>
 
-<script setup name="EquipmentBorrowRecord" lang="ts">
-import { listEquipmentBorrowRecord, getEquipmentBorrowRecord, delEquipmentBorrowRecord, addEquipmentBorrowRecord, updateEquipmentBorrowRecord } from '@/api/ep/equipmentBorrowRecord';
-import { EquipmentBorrowRecordVO, EquipmentBorrowRecordQuery, EquipmentBorrowRecordForm } from '@/api/ep/equipmentBorrowRecord/types';
+<script setup name="EquipmentBorrowRecord">
+import { listEquipmentBorrowRecord, getEquipmentBorrowRecord, delEquipmentBorrowRecord, addEquipmentBorrowRecord, updateEquipmentBorrowRecord } from '@/api/app/ep/equipmentBorrowRecord';
 
-const { proxy } = getCurrentInstance() as ComponentInternalInstance;
+const { proxy } = getCurrentInstance();
 
-const equipmentBorrowRecordList = ref<EquipmentBorrowRecordVO[]>([]);
+const equipmentBorrowRecordList = ref([]);
 const buttonLoading = ref(false);
 const loading = ref(true);
 const showSearch = ref(true);
-const ids = ref<Array<string | number>>([]);
+const ids = ref([]);
 const single = ref(true);
 const multiple = ref(true);
 const total = ref(0);
 
-const queryFormRef = ref<ElFormInstance>();
-const equipmentBorrowRecordFormRef = ref<ElFormInstance>();
+const queryFormRef = ref();
+const equipmentBorrowRecordFormRef = ref();
 
-const dialog = reactive<DialogOption>({
+const dialog = reactive({
   visible: false,
   title: ''
 });
 
-const initFormData: EquipmentBorrowRecordForm = {
+const initFormData = {
   id: undefined,
   assetId: undefined,
   borrowUserId: undefined,
@@ -212,7 +211,7 @@ const initFormData: EquipmentBorrowRecordForm = {
   assetCurrentStatus: undefined,
   remark: undefined,
 }
-const data = reactive<PageData<EquipmentBorrowRecordForm, EquipmentBorrowRecordQuery>>({
+const data = reactive({
   form: {...initFormData},
   queryParams: {
     pageNum: 1,
@@ -280,7 +279,7 @@ const resetQuery = () => {
 }
 
 /** 多选框选中数据 */
-const handleSelectionChange = (selection: EquipmentBorrowRecordVO[]) => {
+const handleSelectionChange = (selection) => {
   ids.value = selection.map(item => item.id);
   single.value = selection.length != 1;
   multiple.value = !selection.length;
@@ -294,7 +293,7 @@ const handleAdd = () => {
 }
 
 /** 修改按钮操作 */
-const handleUpdate = async (row?: EquipmentBorrowRecordVO) => {
+const handleUpdate = async (row) => {
   reset();
   const _id = row?.id || ids.value[0]
   const res = await getEquipmentBorrowRecord(_id);
@@ -305,7 +304,7 @@ const handleUpdate = async (row?: EquipmentBorrowRecordVO) => {
 
 /** 提交按钮 */
 const submitForm = () => {
-  equipmentBorrowRecordFormRef.value?.validate(async (valid: boolean) => {
+  equipmentBorrowRecordFormRef.value?.validate(async (valid) => {
     if (valid) {
       buttonLoading.value = true;
       if (form.value.id) {
@@ -321,7 +320,7 @@ const submitForm = () => {
 }
 
 /** 删除按钮操作 */
-const handleDelete = async (row?: EquipmentBorrowRecordVO) => {
+const handleDelete = async (row) => {
   const _ids = row?.id || ids.value;
   await proxy?.$modal.confirm('是否确认删除资产借用归还记录编号为"' + _ids + '"的数据项？').finally(() => loading.value = false);
   await delEquipmentBorrowRecord(_ids);

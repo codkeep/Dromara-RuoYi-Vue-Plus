@@ -1,6 +1,4 @@
 import request from '@/utils/request';
-import { AxiosPromise } from 'axios';
-import { EquipmentBorrowRecordVO, EquipmentBorrowRecordForm, EquipmentBorrowRecordQuery } from '@/api/ep/equipmentBorrowRecord/types';
 
 /**
  * 查询资产借用归还记录列表
@@ -8,7 +6,7 @@ import { EquipmentBorrowRecordVO, EquipmentBorrowRecordForm, EquipmentBorrowReco
  * @returns {*}
  */
 
-export const listEquipmentBorrowRecord = (query?: EquipmentBorrowRecordQuery): AxiosPromise<EquipmentBorrowRecordVO[]> => {
+export const listEquipmentBorrowRecord = (query) => {
   return request({
     url: '/ep/equipmentBorrowRecord/list',
     method: 'get',
@@ -20,7 +18,7 @@ export const listEquipmentBorrowRecord = (query?: EquipmentBorrowRecordQuery): A
  * 查询资产借用归还记录详细
  * @param id
  */
-export const getEquipmentBorrowRecord = (id: string | number): AxiosPromise<EquipmentBorrowRecordVO> => {
+export const getEquipmentBorrowRecord = (id) => {
   return request({
     url: '/ep/equipmentBorrowRecord/' + id,
     method: 'get'
@@ -31,7 +29,7 @@ export const getEquipmentBorrowRecord = (id: string | number): AxiosPromise<Equi
  * 新增资产借用归还记录
  * @param data
  */
-export const addEquipmentBorrowRecord = (data: EquipmentBorrowRecordForm) => {
+export const addEquipmentBorrowRecord = (data) => {
   return request({
     url: '/ep/equipmentBorrowRecord',
     method: 'post',
@@ -43,7 +41,7 @@ export const addEquipmentBorrowRecord = (data: EquipmentBorrowRecordForm) => {
  * 修改资产借用归还记录
  * @param data
  */
-export const updateEquipmentBorrowRecord = (data: EquipmentBorrowRecordForm) => {
+export const updateEquipmentBorrowRecord = (data) => {
   return request({
     url: '/ep/equipmentBorrowRecord',
     method: 'put',
@@ -55,7 +53,7 @@ export const updateEquipmentBorrowRecord = (data: EquipmentBorrowRecordForm) => 
  * 删除资产借用归还记录
  * @param id
  */
-export const delEquipmentBorrowRecord = (id: string | number | Array<string | number>) => {
+export const delEquipmentBorrowRecord = (id) => {
   return request({
     url: '/ep/equipmentBorrowRecord/' + id,
     method: 'delete'

@@ -1,6 +1,4 @@
 import request from '@/utils/request';
-import { AxiosPromise } from 'axios';
-import { VehicleVO, VehicleForm, VehicleQuery } from '@/api/car/vehicle/types';
 
 /**
  * 查询车辆主列表
@@ -8,7 +6,7 @@ import { VehicleVO, VehicleForm, VehicleQuery } from '@/api/car/vehicle/types';
  * @returns {*}
  */
 
-export const listVehicle = (query?: VehicleQuery): AxiosPromise<VehicleVO[]> => {
+export const listVehicle = (query) => {
   return request({
     url: '/car/vehicle/list',
     method: 'get',
@@ -20,7 +18,7 @@ export const listVehicle = (query?: VehicleQuery): AxiosPromise<VehicleVO[]> => 
  * 查询车辆主详细
  * @param id
  */
-export const getVehicle = (id: string | number): AxiosPromise<VehicleVO> => {
+export const getVehicle = (id) => {
   return request({
     url: '/car/vehicle/' + id,
     method: 'get'
@@ -31,7 +29,7 @@ export const getVehicle = (id: string | number): AxiosPromise<VehicleVO> => {
  * 新增车辆主
  * @param data
  */
-export const addVehicle = (data: VehicleForm) => {
+export const addVehicle = (data) => {
   return request({
     url: '/car/vehicle',
     method: 'post',
@@ -43,7 +41,7 @@ export const addVehicle = (data: VehicleForm) => {
  * 修改车辆主
  * @param data
  */
-export const updateVehicle = (data: VehicleForm) => {
+export const updateVehicle = (data) => {
   return request({
     url: '/car/vehicle',
     method: 'put',
@@ -55,7 +53,7 @@ export const updateVehicle = (data: VehicleForm) => {
  * 删除车辆主
  * @param id
  */
-export const delVehicle = (id: string | number | Array<string | number>) => {
+export const delVehicle = (id) => {
   return request({
     url: '/car/vehicle/' + id,
     method: 'delete'

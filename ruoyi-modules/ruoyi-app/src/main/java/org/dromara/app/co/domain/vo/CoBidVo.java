@@ -1,21 +1,17 @@
 package org.dromara.app.co.domain.vo;
 
-import java.util.Date;
-import com.fasterxml.jackson.annotation.JsonFormat;
-import org.dromara.app.co.domain.CoBid;
 import cn.idev.excel.annotation.ExcelIgnoreUnannotated;
 import cn.idev.excel.annotation.ExcelProperty;
-import org.dromara.common.excel.annotation.ExcelDictFormat;
-import org.dromara.common.excel.convert.ExcelDictConvert;
 import io.github.linpeilie.annotations.AutoMapper;
 import lombok.Data;
+import org.dromara.app.co.domain.CoBid;
+import org.dromara.common.translation.annotation.Translation;
+import org.dromara.common.translation.constant.TransConstant;
 
 import java.io.Serial;
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.util.Date;
-
-
-
 /**
  * 投标主视图对象 co_bid
  *
@@ -91,6 +87,12 @@ public class CoBidVo implements Serializable {
     private Long projectManagerId;
 
     /**
+     * 项目负责人
+     */
+    @Translation(type = TransConstant.USER_ID_TO_NICKNAME, mapper = "projectManagerId")
+    private String projectManagerName;
+
+    /**
      * 项目描述
      */
     @ExcelProperty(value = "项目描述")
@@ -121,10 +123,16 @@ public class CoBidVo implements Serializable {
     private Long bidStatusId;
 
     /**
+     * 投标状态
+     */
+    @Translation(type = TransConstant.DICT_TYPE_TO_LABEL, mapper = "bidStatusId", other = "co_bid_status")
+    private String bidStatusName;
+
+    /**
      * 保证金金额
      */
     @ExcelProperty(value = "保证金金额")
-    private Long bidBondAmount;
+    private BigDecimal bidBondAmount;
 
     /**
      * 保证金形式字典项ID
@@ -133,10 +141,28 @@ public class CoBidVo implements Serializable {
     private Long bidBondFormId;
 
     /**
+     * 保证金形式
+     */
+    @Translation(type = TransConstant.DICT_TYPE_TO_LABEL, mapper = "bidBondFormId", other = "co_bid_bond_form")
+    private String bidBondFormName;
+
+    /**
      * 保证金状态字典项ID
      */
     @ExcelProperty(value = "保证金状态字典项ID")
     private Long bidBondStatusId;
+
+    /**
+     * 保证金状态
+     */
+    @Translation(type = TransConstant.DICT_TYPE_TO_LABEL, mapper = "bidBondStatusId", other = "co_bid_bond_status")
+    private String bidBondStatusName;
+
+    /**
+     * 附件OSS ID串
+     */
+    @ExcelProperty(value = "附件OSS ID串")
+    private String attachmentOssIds;
 
     /**
      * 备注

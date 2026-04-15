@@ -1,20 +1,16 @@
 package org.dromara.app.co.domain.vo;
 
-import java.util.Date;
-import com.fasterxml.jackson.annotation.JsonFormat;
 import org.dromara.app.co.domain.CoTender;
 import cn.idev.excel.annotation.ExcelIgnoreUnannotated;
 import cn.idev.excel.annotation.ExcelProperty;
-import org.dromara.common.excel.annotation.ExcelDictFormat;
-import org.dromara.common.excel.convert.ExcelDictConvert;
 import io.github.linpeilie.annotations.AutoMapper;
 import lombok.Data;
 
 import java.io.Serial;
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.util.Date;
-
-
+import java.util.List;
 
 /**
  * 招标主视图对象 co_tender
@@ -87,15 +83,39 @@ public class CoTenderVo implements Serializable {
     /**
      * 中标价格（元）
      */
-    @ExcelProperty(value = "中标价格", converter = ExcelDictConvert.class)
-    @ExcelDictFormat(readConverterExp = "元=")
-    private Long winningPrice;
+    @ExcelProperty(value = "中标价格")
+    private BigDecimal winningPrice;
+
+    /**
+     * 创建时间
+     */
+    private Date createTime;
 
     /**
      * 备注
      */
     @ExcelProperty(value = "备注")
     private String remark;
+
+    /**
+     * 招标状态
+     */
+    private String bidStatus;
+
+    /**
+     * 供应商数量
+     */
+    private Integer supplierCount;
+
+    /**
+     * 中标供应商名称
+     */
+    private String winningSupplierName;
+
+    /**
+     * 供应商列表
+     */
+    private List<CoTenderSupplierVo> supplierList;
 
 
 }

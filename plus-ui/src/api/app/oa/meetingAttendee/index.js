@@ -1,6 +1,4 @@
 import request from '@/utils/request';
-import { AxiosPromise } from 'axios';
-import { MeetingAttendeeVO, MeetingAttendeeForm, MeetingAttendeeQuery } from '@/api/oa/meetingAttendee/types';
 
 /**
  * 查询会议参会人员列表
@@ -8,7 +6,7 @@ import { MeetingAttendeeVO, MeetingAttendeeForm, MeetingAttendeeQuery } from '@/
  * @returns {*}
  */
 
-export const listMeetingAttendee = (query?: MeetingAttendeeQuery): AxiosPromise<MeetingAttendeeVO[]> => {
+export const listMeetingAttendee = (query) => {
   return request({
     url: '/oa/meetingAttendee/list',
     method: 'get',
@@ -20,7 +18,7 @@ export const listMeetingAttendee = (query?: MeetingAttendeeQuery): AxiosPromise<
  * 查询会议参会人员详细
  * @param id
  */
-export const getMeetingAttendee = (id: string | number): AxiosPromise<MeetingAttendeeVO> => {
+export const getMeetingAttendee = (id) => {
   return request({
     url: '/oa/meetingAttendee/' + id,
     method: 'get'
@@ -31,7 +29,7 @@ export const getMeetingAttendee = (id: string | number): AxiosPromise<MeetingAtt
  * 新增会议参会人员
  * @param data
  */
-export const addMeetingAttendee = (data: MeetingAttendeeForm) => {
+export const addMeetingAttendee = (data) => {
   return request({
     url: '/oa/meetingAttendee',
     method: 'post',
@@ -43,7 +41,7 @@ export const addMeetingAttendee = (data: MeetingAttendeeForm) => {
  * 修改会议参会人员
  * @param data
  */
-export const updateMeetingAttendee = (data: MeetingAttendeeForm) => {
+export const updateMeetingAttendee = (data) => {
   return request({
     url: '/oa/meetingAttendee',
     method: 'put',
@@ -55,7 +53,7 @@ export const updateMeetingAttendee = (data: MeetingAttendeeForm) => {
  * 删除会议参会人员
  * @param id
  */
-export const delMeetingAttendee = (id: string | number | Array<string | number>) => {
+export const delMeetingAttendee = (id) => {
   return request({
     url: '/oa/meetingAttendee/' + id,
     method: 'delete'

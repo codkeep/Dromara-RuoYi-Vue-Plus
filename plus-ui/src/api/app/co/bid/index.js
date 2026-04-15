@@ -1,6 +1,4 @@
 import request from '@/utils/request';
-import { AxiosPromise } from 'axios';
-import { BidVO, BidForm, BidQuery } from '@/api/co/bid/types';
 
 /**
  * 查询投标主列表
@@ -8,9 +6,22 @@ import { BidVO, BidForm, BidQuery } from '@/api/co/bid/types';
  * @returns {*}
  */
 
-export const listBid = (query?: BidQuery): AxiosPromise<BidVO[]> => {
+export const listBid = (query) => {
   return request({
     url: '/co/bid/list',
+    method: 'get',
+    params: query
+  });
+};
+
+/**
+ * 查询投标统计
+ * @param query
+ * @returns {*}
+ */
+export const getBidSummary = (query) => {
+  return request({
+    url: '/co/bid/summary',
     method: 'get',
     params: query
   });
@@ -20,7 +31,7 @@ export const listBid = (query?: BidQuery): AxiosPromise<BidVO[]> => {
  * 查询投标主详细
  * @param id
  */
-export const getBid = (id: string | number): AxiosPromise<BidVO> => {
+export const getBid = (id) => {
   return request({
     url: '/co/bid/' + id,
     method: 'get'
@@ -31,7 +42,7 @@ export const getBid = (id: string | number): AxiosPromise<BidVO> => {
  * 新增投标主
  * @param data
  */
-export const addBid = (data: BidForm) => {
+export const addBid = (data) => {
   return request({
     url: '/co/bid',
     method: 'post',
@@ -43,7 +54,7 @@ export const addBid = (data: BidForm) => {
  * 修改投标主
  * @param data
  */
-export const updateBid = (data: BidForm) => {
+export const updateBid = (data) => {
   return request({
     url: '/co/bid',
     method: 'put',
@@ -55,7 +66,7 @@ export const updateBid = (data: BidForm) => {
  * 删除投标主
  * @param id
  */
-export const delBid = (id: string | number | Array<string | number>) => {
+export const delBid = (id) => {
   return request({
     url: '/co/bid/' + id,
     method: 'delete'

@@ -17,6 +17,7 @@ import org.dromara.common.core.validate.AddGroup;
 import org.dromara.common.core.validate.EditGroup;
 import org.dromara.common.log.enums.BusinessType;
 import org.dromara.common.excel.utils.ExcelUtil;
+import org.dromara.app.co.domain.vo.CoBidSummaryVo;
 import org.dromara.app.co.domain.vo.CoBidVo;
 import org.dromara.app.co.domain.bo.CoBidBo;
 import org.dromara.app.co.service.ICoBidService;
@@ -43,6 +44,15 @@ public class CoBidController extends BaseController {
     @GetMapping("/list")
     public TableDataInfo<CoBidVo> list(CoBidBo bo, PageQuery pageQuery) {
         return coBidService.queryPageList(bo, pageQuery);
+    }
+
+    /**
+     * 查询投标管理统计
+     */
+    @SaCheckPermission("co:bid:list")
+    @GetMapping("/summary")
+    public R<CoBidSummaryVo> summary(CoBidBo bo) {
+        return R.ok(coBidService.querySummary(bo));
     }
 
     /**

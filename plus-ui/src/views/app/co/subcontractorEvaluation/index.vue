@@ -148,30 +148,29 @@
   </div>
 </template>
 
-<script setup name="SubcontractorEvaluation" lang="ts">
-import { listSubcontractorEvaluation, getSubcontractorEvaluation, delSubcontractorEvaluation, addSubcontractorEvaluation, updateSubcontractorEvaluation } from '@/api/co/subcontractorEvaluation';
-import { SubcontractorEvaluationVO, SubcontractorEvaluationQuery, SubcontractorEvaluationForm } from '@/api/co/subcontractorEvaluation/types';
+<script setup name="SubcontractorEvaluation">
+import { listSubcontractorEvaluation, getSubcontractorEvaluation, delSubcontractorEvaluation, addSubcontractorEvaluation, updateSubcontractorEvaluation } from '@/api/app/co/subcontractorEvaluation';
 
-const { proxy } = getCurrentInstance() as ComponentInternalInstance;
+const { proxy } = getCurrentInstance();
 
-const subcontractorEvaluationList = ref<SubcontractorEvaluationVO[]>([]);
+const subcontractorEvaluationList = ref([]);
 const buttonLoading = ref(false);
 const loading = ref(true);
 const showSearch = ref(true);
-const ids = ref<Array<string | number>>([]);
+const ids = ref([]);
 const single = ref(true);
 const multiple = ref(true);
 const total = ref(0);
 
-const queryFormRef = ref<ElFormInstance>();
-const subcontractorEvaluationFormRef = ref<ElFormInstance>();
+const queryFormRef = ref();
+const subcontractorEvaluationFormRef = ref();
 
-const dialog = reactive<DialogOption>({
+const dialog = reactive({
   visible: false,
   title: ''
 });
 
-const initFormData: SubcontractorEvaluationForm = {
+const initFormData = {
   id: undefined,
   subcontractorName: undefined,
   contractId: undefined,
@@ -185,7 +184,7 @@ const initFormData: SubcontractorEvaluationForm = {
   evaluationTime: undefined,
   remark: undefined,
 }
-const data = reactive<PageData<SubcontractorEvaluationForm, SubcontractorEvaluationQuery>>({
+const data = reactive({
   form: {...initFormData},
   queryParams: {
     pageNum: 1,
@@ -249,7 +248,7 @@ const resetQuery = () => {
 }
 
 /** 多选框选中数据 */
-const handleSelectionChange = (selection: SubcontractorEvaluationVO[]) => {
+const handleSelectionChange = (selection) => {
   ids.value = selection.map(item => item.id);
   single.value = selection.length != 1;
   multiple.value = !selection.length;
@@ -263,7 +262,7 @@ const handleAdd = () => {
 }
 
 /** 修改按钮操作 */
-const handleUpdate = async (row?: SubcontractorEvaluationVO) => {
+const handleUpdate = async (row) => {
   reset();
   const _id = row?.id || ids.value[0]
   const res = await getSubcontractorEvaluation(_id);
@@ -274,7 +273,7 @@ const handleUpdate = async (row?: SubcontractorEvaluationVO) => {
 
 /** 提交按钮 */
 const submitForm = () => {
-  subcontractorEvaluationFormRef.value?.validate(async (valid: boolean) => {
+  subcontractorEvaluationFormRef.value?.validate(async (valid) => {
     if (valid) {
       buttonLoading.value = true;
       if (form.value.id) {
@@ -290,7 +289,7 @@ const submitForm = () => {
 }
 
 /** 删除按钮操作 */
-const handleDelete = async (row?: SubcontractorEvaluationVO) => {
+const handleDelete = async (row) => {
   const _ids = row?.id || ids.value;
   await proxy?.$modal.confirm('是否确认删除分包商综合评价编号为"' + _ids + '"的数据项？').finally(() => loading.value = false);
   await delSubcontractorEvaluation(_ids);
