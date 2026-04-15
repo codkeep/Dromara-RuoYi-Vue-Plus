@@ -30,7 +30,7 @@ public class TplPost extends TenantEntity {
     /**
      * 模板ID
      */
-    private Long templateId;
+    private Long templateTypeId;
 
     /**
      * 岗位名称

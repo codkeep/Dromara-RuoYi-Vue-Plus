@@ -29,8 +29,8 @@ public class TplPostBo extends BaseEntity {
     /**
      * 模板ID
      */
-    @NotNull(message = "模板ID不能为空", groups = { AddGroup.class, EditGroup.class })
-    private Long templateId;
+    @NotNull(message = "模板类型ID不能为空", groups = { AddGroup.class, EditGroup.class })
+    private Long templateTypeId;
 
     /**
      * 岗位名称

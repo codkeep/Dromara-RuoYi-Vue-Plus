@@ -74,7 +74,7 @@ public class TplPostServiceImpl implements ITplPostService {
         Map<String, Object> params = bo.getParams();
         LambdaQueryWrapper<TplPost> lqw = Wrappers.lambdaQuery();
         lqw.orderByAsc(TplPost::getId);
-        lqw.eq(bo.getTemplateId() != null, TplPost::getTemplateId, bo.getTemplateId());
+        lqw.eq(bo.getTemplateTypeId() != null, TplPost::getTemplateTypeId, bo.getTemplateTypeId());
         lqw.like(StringUtils.isNotBlank(bo.getPostName()), TplPost::getPostName, bo.getPostName());
         lqw.eq(StringUtils.isNotBlank(bo.getPostDesc()), TplPost::getPostDesc, bo.getPostDesc());
         lqw.eq(bo.getSortNo() != null, TplPost::getSortNo, bo.getSortNo());

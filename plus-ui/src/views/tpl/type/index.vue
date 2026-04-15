@@ -201,7 +201,7 @@ const { queryParams, form, rules } = toRefs(data);
 
 const initPostFormData: PostForm = {
   id: undefined,
-  templateId: undefined,
+  templateTypeId: undefined,
   postName: undefined,
   postDesc: undefined,
   sortNo: 1,
@@ -212,7 +212,7 @@ const postForm = ref<PostForm>({ ...initPostFormData });
 const postQueryParams = reactive<PostQuery>({
   pageNum: 1,
   pageSize: 10,
-  templateId: undefined,
+  templateTypeId: undefined,
   postName: undefined,
   postDesc: undefined,
   sortNo: undefined,
@@ -266,7 +266,7 @@ const handleUpdate = async (row: TypeVO) => {
 const resetPostForm = () => {
   postForm.value = {
     ...initPostFormData,
-    templateId: currentType.value?.id,
+    templateTypeId: currentType.value?.id,
     sortNo: 1
   };
   postFormRef.value?.resetFields();
@@ -279,7 +279,7 @@ const getPostList = async () => {
     return;
   }
   postLoading.value = true;
-  postQueryParams.templateId = currentType.value.id;
+  postQueryParams.templateTypeId = currentType.value.id;
   try {
     const res = await listPost(postQueryParams);
     postList.value = res.rows;
@@ -324,7 +324,7 @@ const submitPostForm = () => {
     proxy?.$modal.msgWarning('当前未选择模板类型');
     return;
   }
-  postForm.value.templateId = currentType.value.id;
+  postForm.value.templateTypeId = currentType.value.id;
   postFormRef.value?.validate(async (valid: boolean) => {
     if (!valid) {
       return;

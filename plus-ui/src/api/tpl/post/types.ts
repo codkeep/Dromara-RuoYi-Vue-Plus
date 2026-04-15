@@ -40,7 +40,7 @@ export interface PostForm extends BaseEntity {
   /**
    * 模板ID
    */
-  templateId?: string | number;
+  templateTypeId?: string | number;
 
   /**
    * 岗位名称
@@ -69,7 +69,7 @@ export interface PostQuery extends PageQuery {
   /**
    * 模板ID
    */
-  templateId?: string | number;
+  templateTypeId?: string | number;
 
   /**
    * 岗位名称

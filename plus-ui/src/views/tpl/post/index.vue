@@ -5,7 +5,7 @@
         <el-card shadow="hover">
           <el-form ref="queryFormRef" :model="queryParams" :inline="true">
             <el-form-item label="模板ID" prop="templateId">
-              <el-input v-model="queryParams.templateId" placeholder="请输入模板ID" clearable @keyup.enter="handleQuery" />
+              <el-input v-model="queryParams.templateTypeId" placeholder="请输入模板ID" clearable @keyup.enter="handleQuery" />
             </el-form-item>
             <el-form-item label="岗位名称" prop="postName">
               <el-input v-model="queryParams.postName" placeholder="请输入岗位名称" clearable @keyup.enter="handleQuery" />
@@ -70,7 +70,7 @@
     <el-dialog :title="dialog.title" v-model="dialog.visible" width="500px" append-to-body>
       <el-form ref="postFormRef" :model="form" :rules="rules" label-width="80px">
         <el-form-item label="模板ID" prop="templateId">
-          <el-input v-model="form.templateId" placeholder="请输入模板ID" />
+          <el-input v-model="form.templateTypeId" placeholder="请输入模板ID" />
         </el-form-item>
         <el-form-item label="岗位名称" prop="postName">
           <el-input v-model="form.postName" placeholder="请输入岗位名称" />
@@ -120,7 +120,7 @@ const dialog = reactive<DialogOption>({
 
 const initFormData: PostForm = {
   id: undefined,
-  templateId: undefined,
+  templateTypeId: undefined,
   postName: undefined,
   postDesc: undefined,
   sortNo: undefined,
@@ -131,7 +131,7 @@ const data = reactive<PageData<PostForm, PostQuery>>({
   queryParams: {
     pageNum: 1,
     pageSize: 10,
-    templateId: undefined,
+    templateTypeId: undefined,
     postName: undefined,
     postDesc: undefined,
     sortNo: undefined,

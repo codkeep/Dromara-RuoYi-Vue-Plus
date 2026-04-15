@@ -3,15 +3,11 @@ package org.dromara.app.tpl.domain.vo;
 import org.dromara.app.tpl.domain.TplPost;
 import cn.idev.excel.annotation.ExcelIgnoreUnannotated;
 import cn.idev.excel.annotation.ExcelProperty;
-import org.dromara.common.excel.annotation.ExcelDictFormat;
-import org.dromara.common.excel.convert.ExcelDictConvert;
 import io.github.linpeilie.annotations.AutoMapper;
 import lombok.Data;
 
 import java.io.Serial;
 import java.io.Serializable;
-import java.util.Date;
-
 
 
 /**
@@ -37,8 +33,8 @@ public class TplPostVo implements Serializable {
     /**
      * 模板ID
      */
-    @ExcelProperty(value = "模板ID")
-    private Long templateId;
+    @ExcelProperty(value = "模板类型ID")
+    private Long templateTypeId;
 
     /**
      * 岗位名称
