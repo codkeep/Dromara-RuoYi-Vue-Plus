@@ -115,25 +115,19 @@
       </el-tabs>
     </el-dialog>
 
-    <el-dialog v-model="postDialog.visible" :title="postDialog.title" width="560px" append-to-body destroy-on-close>
-      <el-form ref="postFormRef" :model="postForm" :rules="postRules" label-width="88px">
+    <el-dialog v-model="postDialog.visible" :title="postDialog.title" width="760px" append-to-body destroy-on-close class="type-post-dialog">
+      <el-form ref="postFormRef" :model="postForm" :rules="postRules" label-width="96px" class="type-post-dialog__form">
         <el-form-item label="岗位名称" prop="postName">
           <el-input v-model="postForm.postName" placeholder="请输入岗位名称" />
         </el-form-item>
         <el-form-item label="岗位描述" prop="postDesc">
-          <el-input v-model="postForm.postDesc" type="textarea" :rows="3" placeholder="请输入岗位描述" />
-        </el-form-item>
-        <el-form-item label="排序" prop="sortNo">
-          <el-input-number v-model="postForm.sortNo" :min="1" :step="1" controls-position="right" class="type-config-post-form__number" />
-        </el-form-item>
-        <el-form-item label="备注" prop="remark">
-          <el-input v-model="postForm.remark" type="textarea" :rows="3" placeholder="请输入备注" />
+          <el-input v-model="postForm.postDesc" type="textarea" :rows="5" resize="none" placeholder="请输入岗位描述" />
         </el-form-item>
       </el-form>
       <template #footer>
         <div class="dialog-footer">
-          <el-button :loading="postButtonLoading" type="primary" @click="submitPostForm">确 定</el-button>
           <el-button @click="cancelPostDialog">取 消</el-button>
+          <el-button :loading="postButtonLoading" type="primary" @click="submitPostForm">确 定</el-button>
         </div>
       </template>
     </el-dialog>
@@ -307,7 +301,7 @@ const handleOpenRoleConfig = async (row: TypeVO) => {
 const handleAddPost = () => {
   resetPostForm();
   postDialog.visible = true;
-  postDialog.title = '添加项目岗位';
+  postDialog.title = '新增岗位';
 };
 
 const handleUpdatePost = async (row: PostVO) => {
@@ -317,7 +311,7 @@ const handleUpdatePost = async (row: PostVO) => {
     ...res.data
   };
   postDialog.visible = true;
-  postDialog.title = '修改项目岗位';
+  postDialog.title = '编辑岗位';
 };
 
 const cancelPostDialog = () => {
@@ -511,10 +505,6 @@ onMounted(() => {
   min-height: 420px;
 }
 
-.type-config-post-form__number {
-  width: 100%;
-}
-
 .type-config-post-list {
   min-height: 260px;
 }
@@ -551,5 +541,43 @@ onMounted(() => {
   align-items: center;
   gap: 10px;
   flex-shrink: 0;
+}
+
+:deep(.type-post-dialog .el-dialog) {
+  border-radius: 14px;
+}
+
+:deep(.type-post-dialog .el-dialog__header) {
+  padding: 22px 28px 18px;
+  margin-right: 0;
+  border-bottom: 1px solid var(--el-border-color-light);
+}
+
+:deep(.type-post-dialog .el-dialog__title) {
+  color: var(--el-text-color-primary);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+:deep(.type-post-dialog .el-dialog__body) {
+  padding: 20px 28px 10px;
+}
+
+:deep(.type-post-dialog .el-dialog__footer) {
+  padding: 20px 28px 24px;
+}
+
+.type-post-dialog__form {
+  padding-top: 4px;
+}
+
+:deep(.type-post-dialog__form .el-form-item) {
+  margin-bottom: 22px;
+}
+
+:deep(.type-post-dialog__form .el-form-item__label) {
+  color: var(--el-text-color-primary);
+  font-size: 15px;
+  font-weight: 600;
 }
 </style>
