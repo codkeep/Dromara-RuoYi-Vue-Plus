@@ -9,6 +9,8 @@ import App from './App.vue';
 import store from './store';
 import router from './router';
 
+import '@/assets/aliyun/iconfont.css';
+
 // 自定义指令
 import directive from './directive';
 
