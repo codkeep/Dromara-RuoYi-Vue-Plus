@@ -147,22 +147,24 @@
                 <el-table-column label="公司地址" align="center" prop="companyAddress" min-width="180" show-overflow-tooltip />
                 <el-table-column label="资质文件" align="center" min-width="130">
                   <template #default="scope">
-                    <div v-if="scope.row.qualificationFiles?.length" class="detail-file-list">
-                      <div v-for="(fileName, index) in scope.row.qualificationFiles" :key="`qualification_${scope.row.id || scope.$index}_${index}`">
-                        {{ fileName }}
-                      </div>
-                    </div>
-                    <span v-else class="detail-empty-text">暂无文件</span>
+                    <SysFileUpload
+                      v-model="scope.row.qualificationFileIds"
+                      :business-id="form.id"
+                      :position="getSupplierFilePosition(scope.$index, 'qualification')"
+                      :disabled="true"
+                      business-type="co_tender"
+                    />
                   </template>
                 </el-table-column>
                 <el-table-column label="投标文件" align="center" min-width="130">
                   <template #default="scope">
-                    <div v-if="scope.row.bidFiles?.length" class="detail-file-list">
-                      <div v-for="(fileName, index) in scope.row.bidFiles" :key="`bid_${scope.row.id || scope.$index}_${index}`">
-                        {{ fileName }}
-                      </div>
-                    </div>
-                    <span v-else class="detail-empty-text">暂无文件</span>
+                    <SysFileUpload
+                      v-model="scope.row.bidFileIds"
+                      :business-id="form.id"
+                      :position="getSupplierFilePosition(scope.$index, 'bid')"
+                      :disabled="true"
+                      business-type="co_tender"
+                    />
                   </template>
                 </el-table-column>
                 <el-table-column label="投标价格" align="center" prop="quoteInfo" min-width="120" show-overflow-tooltip>
@@ -264,36 +266,31 @@
               </el-col>
               <el-col :span="12">
                 <el-form-item label="资质文件">
-                  <el-upload :auto-upload="false" :show-file-list="false" :limit="5" :disabled="isViewMode"
-                    accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" :on-exceed="handleSupplierFileExceed"
-                    :on-change="(_, files) => handleSupplierFilesChange(index, 'qualificationFiles', files)">
-                    <el-button type="primary" :disabled="isViewMode">选择资质文件</el-button>
-                  </el-upload>
-                  <div class="supplier-card__hint">支持PDF、DOC、JPG等格式，最多5个文件</div>
-                  <div v-if="supplier.qualificationFiles?.length" class="supplier-card__files">
-                    <el-tag v-for="(fileName, fileIndex) in supplier.qualificationFiles"
-                      :key="`${supplier.localKey}_q_${fileIndex}`" :closable="!isViewMode" class="mr-2 mb-2"
-                      @close="removeSupplierFile(index, 'qualificationFiles', fileIndex)">
-                      {{ fileName }}
-                    </el-tag>
-                  </div>
+                  <SysFileUpload
+                    v-model="supplier.qualificationFileIds"
+                    :limit="5"
+                    :file-size="20"
+                    :file-type="['pdf', 'doc', 'docx', 'jpg', 'jpeg', 'png']"
+                    :business-id="form.id"
+                    :position="getSupplierFilePosition(index, 'qualification')"
+                    :disabled="isViewMode"
+                    business-type="co_tender"
+                  />
                 </el-form-item>
               </el-col>
               <el-col :span="12">
                 <el-form-item label="投标文件">
-                  <el-upload :auto-upload="false" :show-file-list="false" :limit="5" :disabled="isViewMode"
-                    accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" :on-exceed="handleSupplierFileExceed"
-                    :on-change="(_, files) => handleSupplierFilesChange(index, 'bidFiles', files)">
-                    <el-button type="primary" :disabled="isViewMode">选择投标文件</el-button>
-                  </el-upload>
-                  <div class="supplier-card__hint">支持PDF、DOC、JPG等格式，最多5个文件</div>
-                  <div v-if="supplier.bidFiles?.length" class="supplier-card__files">
-                    <el-tag v-for="(fileName, fileIndex) in supplier.bidFiles"
-                      :key="`${supplier.localKey}_b_${fileIndex}`" :closable="!isViewMode" class="mr-2 mb-2"
-                      @close="removeSupplierFile(index, 'bidFiles', fileIndex)">
-                      {{ fileName }}
-                    </el-tag>
-                  </div>
+                  <SysFileUpload
+                    v-model="supplier.bidFileIds"
+                    :limit="5"
+                    :file-size="20"
+                    :file-type="['pdf', 'doc', 'docx', 'jpg', 'jpeg', 'png']"
+                    :business-id="form.id"
+                    :position="getSupplierFilePosition(index, 'bid')"
+                    :disabled="isViewMode"
+                    business-type="co_tender"
+                  />
+                  <div class="supplier-card__hint">支持PDF、DOC、JPG等格式，最多5个文件（存储到sys_file）</div>
                 </el-form-item>
               </el-col>
             </el-row>
@@ -332,6 +329,7 @@
 
 <script setup name="Tender">
 import { listTender, getTender, delTender, addTender, updateTender } from '@/api/app/co/tender';
+import SysFileUpload from '@/components/SysFileUpload/index.vue';
 
 const { proxy } = getCurrentInstance();
 const { co_tender_method } = toRefs(proxy?.useDict('co_tender_method'));
@@ -367,6 +365,12 @@ const createSupplier = (supplier = {}) => ({
   contactPhone: supplier.contactPhone || '',
   companyAddress: supplier.companyAddress || '',
   quoteInfo: supplier.quoteInfo || '',
+  qualificationFileIds: Array.isArray(supplier.qualificationFileIds)
+    ? supplier.qualificationFileIds.join(',')
+    : (supplier.qualificationFileIds || ''),
+  bidFileIds: Array.isArray(supplier.bidFileIds)
+    ? supplier.bidFileIds.join(',')
+    : (supplier.bidFileIds || ''),
   qualificationFiles: Array.isArray(supplier.qualificationFiles) ? [...supplier.qualificationFiles] : [],
   bidFiles: Array.isArray(supplier.bidFiles) ? [...supplier.bidFiles] : [],
   winningSupplier: !!supplier.winningSupplier,
@@ -556,17 +560,9 @@ const handleRemoveSupplier = (index) => {
   }
 };
 
-const handleSupplierFileExceed = () => {
-  proxy?.$modal.msgWarning('最多只能选择 5 个文件');
-};
-
-const handleSupplierFilesChange = (supplierIndex, field, fileList) => {
-  const fileNames = fileList.slice(0, 5).map((file) => file.name);
-  form.value.supplierList[supplierIndex][field] = fileNames;
-};
-
-const removeSupplierFile = (supplierIndex, field, fileIndex) => {
-  form.value.supplierList[supplierIndex][field].splice(fileIndex, 1);
+const getSupplierFilePosition = (supplierIndex, fileSlot) => {
+  const base = Number(supplierIndex) * 10;
+  return base + (fileSlot === 'bid' ? 2 : 1);
 };
 
 const setupForm = (record = {}) => {
@@ -641,8 +637,22 @@ const buildSubmitData = () => {
     contactPhone: supplier.contactPhone,
     companyAddress: supplier.companyAddress,
     quoteInfo: supplier.quoteInfo,
-    qualificationFiles: supplier.qualificationFiles || [],
-    bidFiles: supplier.bidFiles || [],
+    qualificationFileIds: String(supplier.qualificationFileIds || '')
+      .split(',')
+      .map((v) => v.trim())
+      .filter((v) => v),
+    bidFileIds: String(supplier.bidFileIds || '')
+      .split(',')
+      .map((v) => v.trim())
+      .filter((v) => v),
+    qualificationFiles: String(supplier.qualificationFileIds || '')
+      .split(',')
+      .map((v) => v.trim())
+      .filter((v) => v),
+    bidFiles: String(supplier.bidFileIds || '')
+      .split(',')
+      .map((v) => v.trim())
+      .filter((v) => v),
     winningSupplier: supplier.localKey === form.value.winningSupplierKey
   }));
   const submitData = {

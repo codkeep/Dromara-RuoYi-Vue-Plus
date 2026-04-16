@@ -19,8 +19,16 @@ import org.dromara.common.log.enums.BusinessType;
 import org.dromara.common.excel.utils.ExcelUtil;
 import org.dromara.app.co.domain.vo.CoRelatedPartyVo;
 import org.dromara.app.co.domain.bo.CoRelatedPartyBo;
+import org.dromara.app.co.domain.bo.CoContractBo;
+import org.dromara.app.co.domain.vo.CoContractVo;
 import org.dromara.app.co.service.ICoRelatedPartyService;
+import org.dromara.app.co.service.ICoContractService;
+import org.dromara.app.pj.domain.bo.PjProjectBo;
+import org.dromara.app.pj.domain.vo.PjProjectVo;
+import org.dromara.app.pj.service.IPjProjectService;
 import org.dromara.common.mybatis.core.page.TableDataInfo;
+
+import java.util.Map;
 
 /**
  * 相关方信息
@@ -35,6 +43,8 @@ import org.dromara.common.mybatis.core.page.TableDataInfo;
 public class CoRelatedPartyController extends BaseController {
 
     private final ICoRelatedPartyService coRelatedPartyService;
+    private final ICoContractService coContractService;
+    private final IPjProjectService pjProjectService;
 
     /**
      * 查询相关方信息列表
@@ -43,6 +53,35 @@ public class CoRelatedPartyController extends BaseController {
     @GetMapping("/list")
     public TableDataInfo<CoRelatedPartyVo> list(CoRelatedPartyBo bo, PageQuery pageQuery) {
         return coRelatedPartyService.queryPageList(bo, pageQuery);
+    }
+
+    /**
+     * 类型数量统计（合作伙伴/服务商/供应商）
+     */
+    @SaCheckPermission("co:relatedParty:list")
+    @GetMapping("/stats")
+    public R<Map<String, Long>> stats() {
+        return R.ok(coRelatedPartyService.queryTypeStats());
+    }
+
+    /**
+     * 相关合同（业主/乙方/资质单位任一为本相关方）
+     */
+    @SaCheckPermission("co:relatedParty:query")
+    @GetMapping("/{id}/contracts")
+    public TableDataInfo<CoContractVo> contracts(@PathVariable Long id, CoContractBo bo, PageQuery pageQuery) {
+        bo.setRelatedPartyId(id);
+        return coContractService.queryPageList(bo, pageQuery);
+    }
+
+    /**
+     * 相关项目（通过合同关联）
+     */
+    @SaCheckPermission("co:relatedParty:query")
+    @GetMapping("/{id}/projects")
+    public TableDataInfo<PjProjectVo> projects(@PathVariable Long id, PjProjectBo bo, PageQuery pageQuery) {
+        bo.setRelatedPartyId(id);
+        return pjProjectService.queryPageList(bo, pageQuery);
     }
 
     /**

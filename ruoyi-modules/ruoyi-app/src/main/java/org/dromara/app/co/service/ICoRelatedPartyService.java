@@ -7,6 +7,7 @@ import org.dromara.common.mybatis.core.page.PageQuery;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 相关方信息Service接口
@@ -65,4 +66,9 @@ public interface ICoRelatedPartyService {
      * @return 是否删除成功
      */
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
+
+    /**
+     * 首页统计：各企业类型数量及总数
+     */
+    Map<String, Long> queryTypeStats();
 }

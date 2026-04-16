@@ -39,28 +39,39 @@ public class CoRelatedPartyBo extends BaseEntity {
     private String companyCode;
 
     /**
-     * 企业类型字典项ID
+     * 企业类型（字典 dict_value：1合作伙伴 2服务商 3供应商）
      */
+    @NotNull(message = "企业类型不能为空", groups = { AddGroup.class, EditGroup.class })
     private Long companyTypeId;
 
     /**
-     * 企业状态 1:正常 0:停用
+     * 企业状态（字典 dict_value：1正常 2暂停合作 3黑名单）
      */
+    @NotNull(message = "企业状态不能为空", groups = { AddGroup.class, EditGroup.class })
     private Long companyStatus;
 
     /**
      * 联系人
      */
+    @NotBlank(message = "联系人不能为空", groups = { AddGroup.class, EditGroup.class })
     private String contactPerson;
 
     /**
-     * 联系电话
+     * 联系电话（11位手机号）
      */
+    @NotBlank(message = "联系电话不能为空", groups = { AddGroup.class, EditGroup.class })
+    @Pattern(
+        regexp = "^1[3-9]\\d{9}$",
+        message = "联系电话格式不正确，请输入11位手机号",
+        groups = { AddGroup.class, EditGroup.class }
+    )
     private String contactPhone;
 
     /**
-     * 电子邮箱
+     * 电子邮箱（选填，填写时须为合法邮箱格式）
      */
+    @Email(message = "电子邮箱格式不正确", groups = { AddGroup.class, EditGroup.class })
+    @Size(max = 100, message = "电子邮箱长度不能超过{max}个字符", groups = { AddGroup.class, EditGroup.class })
     private String email;
 
     /**
@@ -78,5 +89,9 @@ public class CoRelatedPartyBo extends BaseEntity {
      */
     private String remark;
 
+    /**
+     * 关键字（企业名称或联系人模糊查询）
+     */
+    private String keyword;
 
 }

@@ -8,8 +8,8 @@ import io.github.linpeilie.annotations.AutoMapper;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import jakarta.validation.constraints.*;
+import java.math.BigDecimal;
 import java.util.Date;
-import com.fasterxml.jackson.annotation.JsonFormat;
 
 /**
  * 合同收付款记录业务对象 co_contract_payment_record
@@ -49,7 +49,7 @@ public class CoContractPaymentRecordBo extends BaseEntity {
     /**
      * 实际金额(元)
      */
-    private Long actualAmount;
+    private BigDecimal actualAmount;
 
     /**
      * 收/付款方式字典项ID

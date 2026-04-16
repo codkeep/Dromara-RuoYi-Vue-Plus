@@ -3,8 +3,8 @@ package org.dromara.app.co.domain.vo;
 import org.dromara.app.co.domain.CoRelatedParty;
 import cn.idev.excel.annotation.ExcelIgnoreUnannotated;
 import cn.idev.excel.annotation.ExcelProperty;
-import org.dromara.common.excel.annotation.ExcelDictFormat;
-import org.dromara.common.excel.convert.ExcelDictConvert;
+import org.dromara.common.translation.annotation.Translation;
+import org.dromara.common.translation.constant.TransConstant;
 import io.github.linpeilie.annotations.AutoMapper;
 import lombok.Data;
 
@@ -47,16 +47,28 @@ public class CoRelatedPartyVo implements Serializable {
     private String companyCode;
 
     /**
-     * 企业类型字典项ID
+     * 企业类型（字典值）
      */
-    @ExcelProperty(value = "企业类型字典项ID")
+    @ExcelProperty(value = "企业类型")
     private Long companyTypeId;
 
     /**
-     * 企业状态 1:正常 0:停用
+     * 企业类型名称
      */
-    @ExcelProperty(value = "企业状态 1:正常 0:停用")
+    @Translation(type = TransConstant.DICT_TYPE_TO_LABEL, mapper = "companyTypeId", other = "co_related_party_company_type")
+    private String companyTypeName;
+
+    /**
+     * 企业状态（字典值）
+     */
+    @ExcelProperty(value = "企业状态")
     private Long companyStatus;
+
+    /**
+     * 企业状态名称
+     */
+    @Translation(type = TransConstant.DICT_TYPE_TO_LABEL, mapper = "companyStatus", other = "co_related_party_company_status")
+    private String companyStatusName;
 
     /**
      * 联系人
@@ -94,5 +106,10 @@ public class CoRelatedPartyVo implements Serializable {
     @ExcelProperty(value = "备注")
     private String remark;
 
+    @ExcelProperty(value = "创建时间")
+    private Date createTime;
+
+    @ExcelProperty(value = "更新时间")
+    private Date updateTime;
 
 }

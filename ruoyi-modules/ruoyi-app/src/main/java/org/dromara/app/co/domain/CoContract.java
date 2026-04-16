@@ -4,10 +4,10 @@ import org.dromara.common.tenant.core.TenantEntity;
 import com.baomidou.mybatisplus.annotation.*;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-import java.util.Date;
-import com.fasterxml.jackson.annotation.JsonFormat;
 
 import java.io.Serial;
+import java.math.BigDecimal;
+import java.util.Date;
 
 /**
  * 公司合同对象 co_contract
@@ -60,24 +60,29 @@ public class CoContract extends TenantEntity {
     private Long contractTypeId;
 
     /**
+     * 合同状态 1:草稿 2:生效 3:完成 4:终止
+     */
+    private Long contractStatus;
+
+    /**
      * 合同总额(元)
      */
-    private Long contractAmount;
+    private BigDecimal contractAmount;
 
     /**
      * 履约保证金(元)
      */
-    private Long performanceBondAmount;
+    private BigDecimal performanceBondAmount;
 
     /**
      * 尾款金额(元)
      */
-    private Long tailAmount;
+    private BigDecimal tailAmount;
 
     /**
      * 尾款比例(%)
      */
-    private Long tailRatio;
+    private BigDecimal tailRatio;
 
     /**
      * 业主单位ID

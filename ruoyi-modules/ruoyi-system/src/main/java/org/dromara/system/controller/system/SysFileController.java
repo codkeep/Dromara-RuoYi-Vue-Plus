@@ -18,9 +18,14 @@ import org.dromara.common.core.validate.EditGroup;
 import org.dromara.common.log.enums.BusinessType;
 import org.dromara.common.excel.utils.ExcelUtil;
 import org.dromara.system.domain.vo.SysFileVo;
+import org.dromara.system.domain.vo.SysFileUploadVo;
 import org.dromara.system.domain.bo.SysFileBo;
 import org.dromara.system.service.ISysFileService;
 import org.dromara.common.mybatis.core.page.TableDataInfo;
+import org.springframework.http.MediaType;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
 
 /**
  * 文件
@@ -77,6 +82,43 @@ public class SysFileController extends BaseController {
     @PostMapping()
     public R<Void> add(@Validated(AddGroup.class) @RequestBody SysFileBo bo) {
         return toAjax(sysFileService.insertByBo(bo));
+    }
+
+    /**
+     * 上传本地文件并写入 sys_file
+     */
+    @SaCheckPermission("system:file:add")
+    @Log(title = "文件", businessType = BusinessType.INSERT)
+    @RepeatSubmit
+    @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public R<SysFileUploadVo> upload(@RequestPart("file") MultipartFile file, SysFileBo bo) {
+        SysFileVo fileVo = sysFileService.upload(file, bo);
+        SysFileUploadVo uploadVo = new SysFileUploadVo();
+        uploadVo.setFileId(String.valueOf(fileVo.getId()));
+        uploadVo.setFileName(fileVo.getOriginalFileName());
+        uploadVo.setUrl(fileVo.getFileUrl());
+        return R.ok(uploadVo);
+    }
+
+    /**
+     * 根据ID串查询文件信息
+     */
+    @SaCheckPermission("system:file:query")
+    @GetMapping("/listByIds/{ids}")
+    public R<List<SysFileVo>> listByIds(@NotEmpty(message = "主键不能为空")
+                                        @PathVariable Long[] ids) {
+        return R.ok(sysFileService.listByIds(List.of(ids)));
+    }
+
+    /**
+     * 下载文件
+     */
+    @SaCheckPermission("system:file:query")
+    @GetMapping("/download/{id}")
+    public void download(@NotNull(message = "主键不能为空")
+                         @PathVariable Long id,
+                         HttpServletResponse response) throws IOException {
+        sysFileService.download(id, response);
     }
 
     /**

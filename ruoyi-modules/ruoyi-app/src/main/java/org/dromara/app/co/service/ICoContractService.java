@@ -1,6 +1,7 @@
 package org.dromara.app.co.service;
 
 import org.dromara.app.co.domain.vo.CoContractVo;
+import org.dromara.app.co.domain.vo.CoContractStatsVo;
 import org.dromara.app.co.domain.bo.CoContractBo;
 import org.dromara.common.mybatis.core.page.TableDataInfo;
 import org.dromara.common.mybatis.core.page.PageQuery;
@@ -40,6 +41,14 @@ public interface ICoContractService {
      * @return 公司合同列表
      */
     List<CoContractVo> queryList(CoContractBo bo);
+
+    /**
+     * 查询合同统计信息
+     *
+     * @param bo 查询条件
+     * @return 合同统计
+     */
+    CoContractStatsVo queryStats(CoContractBo bo);
 
     /**
      * 新增公司合同

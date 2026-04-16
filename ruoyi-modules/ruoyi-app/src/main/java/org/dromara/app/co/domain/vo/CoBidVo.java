@@ -159,9 +159,8 @@ public class CoBidVo implements Serializable {
     private String bidBondStatusName;
 
     /**
-     * 附件OSS ID串
+     * 投标文件ID串
      */
-    @ExcelProperty(value = "附件OSS ID串")
     private String attachmentOssIds;
 
     /**

@@ -8,8 +8,8 @@ import io.github.linpeilie.annotations.AutoMapper;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import jakarta.validation.constraints.*;
+import java.math.BigDecimal;
 import java.util.Date;
-import com.fasterxml.jackson.annotation.JsonFormat;
 
 /**
  * 公司合同业务对象 co_contract
@@ -62,24 +62,29 @@ public class CoContractBo extends BaseEntity {
     private Long contractTypeId;
 
     /**
+     * 合同状态 1:草稿 2:生效 3:完成 4:终止
+     */
+    private Long contractStatus;
+
+    /**
      * 合同总额(元)
      */
-    private Long contractAmount;
+    private BigDecimal contractAmount;
 
     /**
      * 履约保证金(元)
      */
-    private Long performanceBondAmount;
+    private BigDecimal performanceBondAmount;
 
     /**
      * 尾款金额(元)
      */
-    private Long tailAmount;
+    private BigDecimal tailAmount;
 
     /**
      * 尾款比例(%)
      */
-    private Long tailRatio;
+    private BigDecimal tailRatio;
 
     /**
      * 业主单位ID
@@ -105,6 +110,16 @@ public class CoContractBo extends BaseEntity {
      * 项目资质单位ID
      */
     private Long qualificationPartyId;
+
+    /**
+     * 相关方ID（查询：业主/乙方/资质单位任一匹配）
+     */
+    private Long relatedPartyId;
+
+    /**
+     * 关键字（合同名称/编号模糊查询）
+     */
+    private String keyword;
 
     /**
      * 项目负责人ID

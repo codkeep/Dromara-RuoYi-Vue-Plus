@@ -1,6 +1,6 @@
 import request from '@/utils/request';
 import { AxiosPromise } from 'axios';
-import { FileVO, FileForm, FileQuery } from '@/api/system/file/types';
+import { FileVO, FileForm, FileQuery, FileUploadVO } from '@/api/system/file/types';
 
 /**
  * 查询文件列表
@@ -24,6 +24,29 @@ export const getFile = (id: string | number): AxiosPromise<FileVO> => {
   return request({
     url: '/system/file/' + id,
     method: 'get'
+  });
+};
+
+/**
+ * 根据ID串查询文件
+ * @param ids
+ */
+export const listFileByIds = (ids: string | number): AxiosPromise<FileVO[]> => {
+  return request({
+    url: '/system/file/listByIds/' + ids,
+    method: 'get'
+  });
+};
+
+/**
+ * 上传文件（sys_file 本地存储）
+ * @param data FormData，至少包含 file
+ */
+export const uploadFile = (data: FormData): AxiosPromise<FileUploadVO> => {
+  return request({
+    url: '/system/file/upload',
+    method: 'post',
+    data
   });
 };
 

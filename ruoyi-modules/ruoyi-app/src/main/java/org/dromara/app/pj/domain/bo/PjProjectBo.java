@@ -203,5 +203,9 @@ public class PjProjectBo extends BaseEntity {
      */
     private String remark;
 
+    /**
+     * 相关方ID（查询：通过合同关联到该相关方的项目）
+     */
+    private Long relatedPartyId;
 
 }

@@ -17,6 +17,7 @@ import org.dromara.common.core.validate.AddGroup;
 import org.dromara.common.core.validate.EditGroup;
 import org.dromara.common.log.enums.BusinessType;
 import org.dromara.common.excel.utils.ExcelUtil;
+import org.dromara.app.co.domain.vo.CoContractStatsVo;
 import org.dromara.app.co.domain.vo.CoContractVo;
 import org.dromara.app.co.domain.bo.CoContractBo;
 import org.dromara.app.co.service.ICoContractService;
@@ -43,6 +44,15 @@ public class CoContractController extends BaseController {
     @GetMapping("/list")
     public TableDataInfo<CoContractVo> list(CoContractBo bo, PageQuery pageQuery) {
         return coContractService.queryPageList(bo, pageQuery);
+    }
+
+    /**
+     * 查询合同统计信息
+     */
+    @SaCheckPermission("co:contract:list")
+    @GetMapping("/stats")
+    public R<CoContractStatsVo> stats(CoContractBo bo) {
+        return R.ok(coContractService.queryStats(bo));
     }
 
     /**

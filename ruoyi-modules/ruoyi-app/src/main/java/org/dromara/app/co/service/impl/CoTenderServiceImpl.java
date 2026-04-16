@@ -20,6 +20,7 @@ import org.dromara.common.core.utils.StringUtils;
 import org.dromara.common.mybatis.core.page.PageQuery;
 import org.dromara.common.mybatis.core.page.TableDataInfo;
 import org.springframework.stereotype.Service;
+import org.springframework.jdbc.core.JdbcTemplate;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -41,8 +42,11 @@ import java.util.stream.Collectors;
 @Service
 public class CoTenderServiceImpl implements ICoTenderService {
 
+    private static final String TENDER_BUSINESS_TYPE = "co_tender";
+
     private final CoTenderMapper baseMapper;
     private final CoTenderSupplierMapper tenderSupplierMapper;
+    private final JdbcTemplate jdbcTemplate;
 
     @Override
     public CoTenderVo queryById(Long id) {
@@ -193,6 +197,7 @@ public class CoTenderServiceImpl implements ICoTenderService {
         }
         bo.setId(add.getId());
         Long winningId = syncSupplierRows(add.getId(), bo.getSupplierList());
+        bindSupplierFiles(add.getId(), bo.getSupplierList());
         if (winningId != null) {
             baseMapper.update(null, new LambdaUpdateWrapper<CoTender>()
                     .eq(CoTender::getId, add.getId())
@@ -204,6 +209,7 @@ public class CoTenderServiceImpl implements ICoTenderService {
     @Override
     public Boolean updateByBo(CoTenderBo bo) {
         Long winningId = syncSupplierRows(bo.getId(), bo.getSupplierList());
+        bindSupplierFiles(bo.getId(), bo.getSupplierList());
         CoTender update = MapstructUtils.convert(bo, CoTender.class);
         if (bo.getSupplierList() != null) {
             update.setWinningSupplierId(winningId);
@@ -260,6 +266,69 @@ public class CoTenderServiceImpl implements ICoTenderService {
         }
         tenderSupplierMapper.delete(
                 Wrappers.<CoTenderSupplier>lambdaQuery().in(CoTenderSupplier::getTenderId, ids));
+        clearSupplierFiles(ids);
         return baseMapper.deleteByIds(ids) > 0;
     }
+
+    private void bindSupplierFiles(Long tenderId, List<CoTenderSupplierBo> supplierList) {
+        if (tenderId == null || supplierList == null) {
+            return;
+        }
+        jdbcTemplate.update(
+            "UPDATE sys_file SET business_type = NULL, business_id = NULL, position = NULL WHERE business_type = ? AND business_id = ?",
+            TENDER_BUSINESS_TYPE, tenderId
+        );
+        for (int i = 0; i < supplierList.size(); i++) {
+            CoTenderSupplierBo supplier = supplierList.get(i);
+            bindSupplierPositionFiles(tenderId, i, parseFileIds(supplier.getQualificationFileIds()), 1);
+            bindSupplierPositionFiles(tenderId, i, parseFileIds(supplier.getBidFileIds()), 2);
+        }
+    }
+
+    private void bindSupplierPositionFiles(Long tenderId, int supplierIndex, List<Long> ids, int slot) {
+        int position = supplierIndex * 10 + slot;
+        for (Long id : ids) {
+            jdbcTemplate.update(
+                "UPDATE sys_file SET business_type = ?, business_id = ?, position = ? WHERE id = ?",
+                TENDER_BUSINESS_TYPE, tenderId, position, id
+            );
+        }
+    }
+
+    private void clearSupplierFiles(Collection<Long> tenderIds) {
+        if (tenderIds == null || tenderIds.isEmpty()) {
+            return;
+        }
+        String placeholders = tenderIds.stream().map(id -> "?").collect(Collectors.joining(","));
+        String sql = "UPDATE sys_file SET business_type = NULL, business_id = NULL, position = NULL WHERE business_type = ? AND business_id IN (" + placeholders + ")";
+        List<Object> params = new ArrayList<>();
+        params.add(TENDER_BUSINESS_TYPE);
+        params.addAll(tenderIds);
+        jdbcTemplate.update(sql, params.toArray());
+    }
+
+    private List<Long> parseFileIds(List<String> rawIds) {
+        if (rawIds == null || rawIds.isEmpty()) {
+            return List.of();
+        }
+        List<Long> ids = new ArrayList<>();
+        for (String raw : rawIds) {
+            if (StringUtils.isBlank(raw)) {
+                continue;
+            }
+            String[] segments = raw.split(",");
+            for (String segment : segments) {
+                if (StringUtils.isBlank(segment)) {
+                    continue;
+                }
+                try {
+                    ids.add(Long.parseLong(segment.trim()));
+                } catch (NumberFormatException ignored) {
+                    // ignore illegal id
+                }
+            }
+        }
+        return ids;
+    }
+
 }

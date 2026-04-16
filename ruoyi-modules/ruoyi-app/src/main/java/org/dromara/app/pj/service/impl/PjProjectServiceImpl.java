@@ -108,6 +108,10 @@ public class PjProjectServiceImpl implements IPjProjectService {
         lqw.eq(bo.getImportanceLevelId() != null, PjProject::getImportanceLevelId, bo.getImportanceLevelId());
         lqw.eq(bo.getFundSourceId() != null, PjProject::getFundSourceId, bo.getFundSourceId());
         lqw.eq(bo.getIsKeyProject() != null, PjProject::getIsKeyProject, bo.getIsKeyProject());
+        if (bo.getRelatedPartyId() != null) {
+            Long pid = bo.getRelatedPartyId();
+            lqw.apply("EXISTS (SELECT 1 FROM co_contract c WHERE c.del_flag = '0' AND c.project_id = pj_project.id AND (c.owner_party_id = {0} OR c.party_b_id = {0} OR c.qualification_party_id = {0}))", pid);
+        }
         return lqw;
     }
 

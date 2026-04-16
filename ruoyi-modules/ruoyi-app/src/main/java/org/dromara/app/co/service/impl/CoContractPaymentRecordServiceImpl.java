@@ -9,13 +9,17 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.dromara.app.co.domain.CoContract;
 import org.springframework.stereotype.Service;
 import org.dromara.app.co.domain.bo.CoContractPaymentRecordBo;
 import org.dromara.app.co.domain.vo.CoContractPaymentRecordVo;
 import org.dromara.app.co.domain.CoContractPaymentRecord;
+import org.dromara.app.co.mapper.CoContractMapper;
 import org.dromara.app.co.mapper.CoContractPaymentRecordMapper;
 import org.dromara.app.co.service.ICoContractPaymentRecordService;
+import org.dromara.common.core.exception.ServiceException;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 import java.util.Collection;
@@ -32,6 +36,7 @@ import java.util.Collection;
 public class CoContractPaymentRecordServiceImpl implements ICoContractPaymentRecordService {
 
     private final CoContractPaymentRecordMapper baseMapper;
+    private final CoContractMapper coContractMapper;
 
     /**
      * 查询合同收付款记录
@@ -73,7 +78,7 @@ public class CoContractPaymentRecordServiceImpl implements ICoContractPaymentRec
     private LambdaQueryWrapper<CoContractPaymentRecord> buildQueryWrapper(CoContractPaymentRecordBo bo) {
         Map<String, Object> params = bo.getParams();
         LambdaQueryWrapper<CoContractPaymentRecord> lqw = Wrappers.lambdaQuery();
-        lqw.orderByAsc(CoContractPaymentRecord::getId);
+        lqw.orderByDesc(CoContractPaymentRecord::getActualDate).orderByDesc(CoContractPaymentRecord::getId);
         lqw.eq(bo.getContractId() != null, CoContractPaymentRecord::getContractId, bo.getContractId());
         lqw.eq(bo.getRecordType() != null, CoContractPaymentRecord::getRecordType, bo.getRecordType());
         lqw.eq(bo.getActualDate() != null, CoContractPaymentRecord::getActualDate, bo.getActualDate());
@@ -117,7 +122,16 @@ public class CoContractPaymentRecordServiceImpl implements ICoContractPaymentRec
      * 保存前的数据校验
      */
     private void validEntityBeforeSave(CoContractPaymentRecord entity){
-        //TODO 做一些数据校验,如唯一约束
+        CoContract contract = coContractMapper.selectById(entity.getContractId());
+        if (contract == null) {
+            throw new ServiceException("关联合同不存在，请刷新后重试");
+        }
+        if (entity.getActualAmount() != null && entity.getActualAmount().compareTo(BigDecimal.ZERO) < 0) {
+            throw new ServiceException("实际金额不能小于0");
+        }
+        entity.setActualAmount(entity.getActualAmount() == null ? BigDecimal.ZERO : entity.getActualAmount());
+        entity.setVoucherNo(StringUtils.trim(entity.getVoucherNo()));
+        entity.setRemark(StringUtils.trim(entity.getRemark()));
     }
 
     /**

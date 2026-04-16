@@ -59,3 +59,26 @@ export const delRelatedParty = (id) => {
     method: 'delete'
   });
 };
+
+export const getRelatedPartyStats = () => {
+  return request({
+    url: '/co/relatedParty/stats',
+    method: 'get'
+  });
+};
+
+export const listRelatedPartyContracts = (partyId, query) => {
+  return request({
+    url: '/co/relatedParty/' + partyId + '/contracts',
+    method: 'get',
+    params: query
+  });
+};
+
+export const listRelatedPartyProjects = (partyId, query) => {
+  return request({
+    url: '/co/relatedParty/' + partyId + '/projects',
+    method: 'get',
+    params: query
+  });
+};

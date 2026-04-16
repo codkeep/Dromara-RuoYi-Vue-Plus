@@ -16,6 +16,7 @@ import org.dromara.app.co.domain.CoRelatedParty;
 import org.dromara.app.co.mapper.CoRelatedPartyMapper;
 import org.dromara.app.co.service.ICoRelatedPartyService;
 
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Collection;
@@ -71,9 +72,12 @@ public class CoRelatedPartyServiceImpl implements ICoRelatedPartyService {
     }
 
     private LambdaQueryWrapper<CoRelatedParty> buildQueryWrapper(CoRelatedPartyBo bo) {
-        Map<String, Object> params = bo.getParams();
         LambdaQueryWrapper<CoRelatedParty> lqw = Wrappers.lambdaQuery();
-        lqw.orderByAsc(CoRelatedParty::getId);
+        lqw.orderByDesc(CoRelatedParty::getUpdateTime).orderByDesc(CoRelatedParty::getId);
+        if (StringUtils.isNotBlank(bo.getKeyword())) {
+            String kw = bo.getKeyword().trim();
+            lqw.and(w -> w.like(CoRelatedParty::getCompanyName, kw).or().like(CoRelatedParty::getContactPerson, kw));
+        }
         lqw.like(StringUtils.isNotBlank(bo.getCompanyName()), CoRelatedParty::getCompanyName, bo.getCompanyName());
         lqw.eq(StringUtils.isNotBlank(bo.getCompanyCode()), CoRelatedParty::getCompanyCode, bo.getCompanyCode());
         lqw.eq(bo.getCompanyTypeId() != null, CoRelatedParty::getCompanyTypeId, bo.getCompanyTypeId());
@@ -86,6 +90,16 @@ public class CoRelatedPartyServiceImpl implements ICoRelatedPartyService {
         return lqw;
     }
 
+    @Override
+    public Map<String, Long> queryTypeStats() {
+        Map<String, Long> ret = new LinkedHashMap<>();
+        ret.put("partnerCount", baseMapper.selectCount(Wrappers.<CoRelatedParty>lambdaQuery().eq(CoRelatedParty::getCompanyTypeId, 1L)));
+        ret.put("serviceCount", baseMapper.selectCount(Wrappers.<CoRelatedParty>lambdaQuery().eq(CoRelatedParty::getCompanyTypeId, 2L)));
+        ret.put("supplierCount", baseMapper.selectCount(Wrappers.<CoRelatedParty>lambdaQuery().eq(CoRelatedParty::getCompanyTypeId, 3L)));
+        ret.put("totalCount", baseMapper.selectCount(Wrappers.<CoRelatedParty>lambdaQuery()));
+        return ret;
+    }
+
     /**
      * 新增相关方信息
      *
@@ -95,6 +109,9 @@ public class CoRelatedPartyServiceImpl implements ICoRelatedPartyService {
     @Override
     public Boolean insertByBo(CoRelatedPartyBo bo) {
         CoRelatedParty add = MapstructUtils.convert(bo, CoRelatedParty.class);
+        if (add.getCompanyStatus() == null) {
+            add.setCompanyStatus(1L);
+        }
         validEntityBeforeSave(add);
         boolean flag = baseMapper.insert(add) > 0;
         if (flag) {

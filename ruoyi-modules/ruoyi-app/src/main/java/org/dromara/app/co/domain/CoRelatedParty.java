@@ -38,12 +38,12 @@ public class CoRelatedParty extends TenantEntity {
     private String companyCode;
 
     /**
-     * 企业类型字典项ID
+     * 企业类型（存字典 dict_value：1合作伙伴 2服务商 3供应商）
      */
     private Long companyTypeId;
 
     /**
-     * 企业状态 1:正常 0:停用
+     * 企业状态（存字典 dict_value：1正常 2暂停合作 3黑名单）
      */
     private Long companyStatus;
 
@@ -88,6 +88,5 @@ public class CoRelatedParty extends TenantEntity {
      */
     @TableLogic
     private String delFlag;
-
 
 }

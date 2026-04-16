@@ -126,7 +126,7 @@ public class CoBidBo extends BaseEntity {
     private Long bidBondStatusId;
 
     /**
-     * 附件OSS ID串
+     * 投标文件ID串
      */
     private String attachmentOssIds;
 

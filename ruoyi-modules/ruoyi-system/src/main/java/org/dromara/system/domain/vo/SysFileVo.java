@@ -127,6 +127,12 @@ public class SysFileVo implements Serializable {
     private Long businessId;
 
     /**
+     * 位置
+     */
+    @ExcelProperty(value = "位置")
+    private Integer position;
+
+    /**
      * 备注
      */
     @ExcelProperty(value = "备注")

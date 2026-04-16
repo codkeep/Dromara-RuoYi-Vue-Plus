@@ -10,6 +10,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.dromara.app.co.domain.bo.CoBidBo;
 import org.dromara.app.co.domain.vo.CoBidSummaryVo;
@@ -41,8 +42,11 @@ public class CoBidServiceImpl implements ICoBidService {
     private static final Long BID_STATUS_NOT_WON = 1L;
     private static final Long BID_STATUS_WON = 2L;
     private static final Pattern AMOUNT_PATTERN = Pattern.compile("(\\d+(?:\\.\\d+)?)");
+    private static final String BID_BUSINESS_TYPE = "co_bid";
+    private static final int BID_FILE_POSITION = 1;
 
     private final CoBidMapper baseMapper;
+    private final JdbcTemplate jdbcTemplate;
 
     /**
      * 查询投标主
@@ -170,6 +174,7 @@ public class CoBidServiceImpl implements ICoBidService {
         boolean flag = baseMapper.insert(add) > 0;
         if (flag) {
             bo.setId(add.getId());
+            bindBidFiles(add.getId(), bo.getAttachmentOssIds());
         }
         return flag;
     }
@@ -184,7 +189,11 @@ public class CoBidServiceImpl implements ICoBidService {
     public Boolean updateByBo(CoBidBo bo) {
         CoBid update = MapstructUtils.convert(bo, CoBid.class);
         validEntityBeforeSave(update);
-        return baseMapper.updateById(update) > 0;
+        boolean updated = baseMapper.updateById(update) > 0;
+        if (updated) {
+            bindBidFiles(bo.getId(), bo.getAttachmentOssIds());
+        }
+        return updated;
     }
 
     /**
@@ -194,9 +203,6 @@ public class CoBidServiceImpl implements ICoBidService {
         if (entity.getRegistrationDeadline() != null && entity.getBidOpenTime() != null
             && entity.getRegistrationDeadline().after(entity.getBidOpenTime())) {
             throw new ServiceException("报名截止时间不能晚于开标日期");
-        }
-        if (entity.getAttachmentOssIds() != null) {
-            entity.setAttachmentOssIds(entity.getAttachmentOssIds().trim());
         }
     }
 
@@ -212,6 +218,7 @@ public class CoBidServiceImpl implements ICoBidService {
         if(isValid){
             //TODO 做一些业务上的校验,判断是否需要校验
         }
+        clearBidFiles(ids);
         return baseMapper.deleteByIds(ids) > 0;
     }
 
@@ -232,5 +239,53 @@ public class CoBidServiceImpl implements ICoBidService {
         } catch (NumberFormatException ex) {
             return BigDecimal.ZERO;
         }
+    }
+
+    private void bindBidFiles(Long bidId, String attachmentOssIds) {
+        if (bidId == null) {
+            return;
+        }
+        jdbcTemplate.update(
+            "UPDATE sys_file SET business_type = NULL, business_id = NULL, position = NULL WHERE business_type = ? AND business_id = ?",
+            BID_BUSINESS_TYPE, bidId
+        );
+        for (Long fileId : parseFileIds(attachmentOssIds)) {
+            jdbcTemplate.update(
+                "UPDATE sys_file SET business_type = ?, business_id = ?, position = ? WHERE id = ?",
+                BID_BUSINESS_TYPE, bidId, BID_FILE_POSITION, fileId
+            );
+        }
+    }
+
+    private void clearBidFiles(Collection<Long> bidIds) {
+        if (bidIds == null || bidIds.isEmpty()) {
+            return;
+        }
+        String placeholders = bidIds.stream().map(id -> "?").collect(java.util.stream.Collectors.joining(","));
+        java.util.List<Object> params = new java.util.ArrayList<>();
+        params.add(BID_BUSINESS_TYPE);
+        params.addAll(bidIds);
+        jdbcTemplate.update(
+            "UPDATE sys_file SET business_type = NULL, business_id = NULL, position = NULL WHERE business_type = ? AND business_id IN (" + placeholders + ")",
+            params.toArray()
+        );
+    }
+
+    private List<Long> parseFileIds(String rawIds) {
+        if (StringUtils.isBlank(rawIds)) {
+            return List.of();
+        }
+        List<Long> ids = new java.util.ArrayList<>();
+        for (String segment : rawIds.split(",")) {
+            if (StringUtils.isBlank(segment)) {
+                continue;
+            }
+            try {
+                ids.add(Long.parseLong(segment.trim()));
+            } catch (NumberFormatException ignored) {
+                // ignore illegal id
+            }
+        }
+        return ids;
     }
 }

@@ -193,25 +193,15 @@
           <div class="detail-card">
             <div class="detail-card__header">
               <span class="detail-card__title">附件信息</span>
-              <el-tag type="info">{{ `共 ${attachmentList.length} 个附件` }}</el-tag>
             </div>
             <div class="detail-card__body">
-              <el-empty v-if="!attachmentList.length" description="暂无附件" :image-size="70" />
-              <div v-else class="attachment-list">
-                <div v-for="file in attachmentList" :key="file.ossId" class="attachment-item">
-                  <div class="attachment-item__icon">
-                    {{ getAttachmentBadgeText(file) }}
-                  </div>
-                  <div class="attachment-item__content">
-                    <div class="attachment-item__name">{{ file.originalName || file.fileName }}</div>
-                    <div class="attachment-item__meta">{{ formatAttachmentSize(file.ext1) }}</div>
-                  </div>
-                  <div class="attachment-item__actions">
-                    <el-button link type="primary" @click="handlePreviewAttachment(file)">预览</el-button>
-                    <el-button link type="primary" @click="handleDownloadAttachment(file)">下载</el-button>
-                  </div>
-                </div>
-              </div>
+              <SysFileUpload
+                v-model="form.attachmentOssIds"
+                :business-id="form.id"
+                :position="1"
+                :disabled="true"
+                business-type="co_bid"
+              />
             </div>
           </div>
         </div>
@@ -356,8 +346,15 @@
         <div class="form-section">
           <div class="form-section__title">附件信息</div>
           <el-form-item label="附件上传" prop="attachmentOssIds">
-            <file-upload v-model="form.attachmentOssIds" :limit="5" :file-size="100"
-              :file-type="['pdf', 'doc', 'docx', 'xls', 'xlsx', 'jpg', 'jpeg', 'png']" />
+            <SysFileUpload
+              v-model="form.attachmentOssIds"
+              :limit="5"
+              :file-size="100"
+              :file-type="['pdf', 'doc', 'docx', 'xls', 'xlsx', 'jpg', 'jpeg', 'png']"
+              :business-id="form.id"
+              :position="1"
+              business-type="co_bid"
+            />
           </el-form-item>
         </div>
       </el-form>
@@ -377,8 +374,8 @@
 
 <script setup name="Bid">
 import { addBid, delBid, getBid, getBidSummary, listBid, updateBid } from '@/api/app/co/bid';
-import { listByIds } from '@/api/system/oss';
 import { getUser } from '@/api/system/user';
+import SysFileUpload from '@/components/SysFileUpload/index.vue';
 
 const { proxy } = getCurrentInstance();
 const { co_bid_status, co_bid_bond_form, co_bid_bond_status } = toRefs(
@@ -395,7 +392,6 @@ const queryFormRef = ref();
 const bidFormRef = ref();
 const userSelectRef = ref();
 const phonePattern = /^(1[3-9]\d{9}|0\d{2,3}-?\d{7,8})$/;
-const attachmentList = ref([]);
 
 const dialog = reactive({
   visible: false,
@@ -535,7 +531,6 @@ const loadPageData = async () => {
 
 const reset = () => {
   form.value = { ...initFormData };
-  attachmentList.value = [];
   bidFormRef.value?.resetFields();
 };
 
@@ -574,7 +569,6 @@ const openDialog = async (row, mode) => {
     const res = await getBid(row.id);
     setupForm(res.data || {});
     await loadProjectManagerPhone();
-    await loadAttachments();
   }
   dialog.title = mode === 'view' ? '投标信息详情' : '新建/编辑投标信息';
   dialog.visible = true;
@@ -626,19 +620,6 @@ const loadProjectManagerPhone = async () => {
 const switchToEdit = () => {
   dialog.mode = 'edit';
   dialog.title = '新建/编辑投标信息';
-};
-
-const loadAttachments = async () => {
-  if (!form.value.attachmentOssIds) {
-    attachmentList.value = [];
-    return;
-  }
-  try {
-    const res = await listByIds(form.value.attachmentOssIds);
-    attachmentList.value = res.data || [];
-  } catch {
-    attachmentList.value = [];
-  }
 };
 
 const buildSubmitData = () => {
@@ -708,52 +689,6 @@ const getDictLabel = (optionsRef, value) => {
   }
   const match = (optionsRef?.value || []).find((item) => Number(item.value) === Number(value));
   return match?.label || '-';
-};
-
-const handlePreviewAttachment = (file) => {
-  if (!file?.url) {
-    proxy?.$modal.msgWarning('附件地址不存在');
-    return;
-  }
-  window.open(file.url, '_blank');
-};
-
-const handleDownloadAttachment = (file) => {
-  if (!file?.ossId) {
-    proxy?.$modal.msgWarning('附件不存在');
-    return;
-  }
-  proxy?.$download.oss(file.ossId);
-};
-
-const getAttachmentBadgeText = (file) => {
-  const suffix = (file?.fileSuffix || '').replace('.', '').toUpperCase();
-  return suffix ? suffix.slice(0, 3) : 'FILE';
-};
-
-const formatAttachmentSize = (ext1) => {
-  if (!ext1) {
-    return '--';
-  }
-  try {
-    const parsed = JSON.parse(ext1);
-    const size = Number(parsed?.fileSize);
-    if (!size) {
-      return '--';
-    }
-    if (size < 1024) {
-      return `${size} B`;
-    }
-    if (size < 1024 * 1024) {
-      return `${(size / 1024).toFixed(2)} KB`;
-    }
-    if (size < 1024 * 1024 * 1024) {
-      return `${(size / 1024 / 1024).toFixed(2)} MB`;
-    }
-    return `${(size / 1024 / 1024 / 1024).toFixed(2)} GB`;
-  } catch {
-    return '--';
-  }
 };
 
 onMounted(() => {
@@ -948,61 +883,6 @@ onMounted(() => {
   word-break: break-word;
 }
 
-.attachment-list {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.attachment-item {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 12px 14px;
-  border: 1px solid var(--el-border-color-light);
-  border-radius: 8px;
-  background: var(--el-fill-color-extra-light);
-}
-
-.attachment-item__icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 10px;
-  background: #4c9dff;
-  color: #fff;
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.attachment-item__content {
-  flex: 1;
-  min-width: 0;
-}
-
-.attachment-item__name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 16px;
-  color: var(--el-text-color-primary);
-}
-
-.attachment-item__meta {
-  margin-top: 6px;
-  font-size: 13px;
-  color: var(--el-text-color-secondary);
-}
-
-.attachment-item__actions {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-shrink: 0;
-}
-
 :deep(.w-full) {
   width: 100%;
 }
@@ -1035,13 +915,5 @@ onMounted(() => {
     grid-template-columns: 1fr;
   }
 
-  .attachment-item {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .attachment-item__actions {
-    gap: 8px;
-  }
 }
 </style>

@@ -116,7 +116,7 @@ public class CoBid extends TenantEntity {
     private Long bidBondStatusId;
 
     /**
-     * 附件OSS ID串
+     * 投标文件ID串
      */
     private String attachmentOssIds;
 

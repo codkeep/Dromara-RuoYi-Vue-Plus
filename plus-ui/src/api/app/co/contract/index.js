@@ -15,6 +15,19 @@ export const listContract = (query) => {
 };
 
 /**
+ * 查询合同统计
+ * @param query
+ * @returns {*}
+ */
+export const getContractStats = (query) => {
+  return request({
+    url: '/co/contract/stats',
+    method: 'get',
+    params: query
+  });
+};
+
+/**
  * 查询公司合同详细
  * @param id
  */

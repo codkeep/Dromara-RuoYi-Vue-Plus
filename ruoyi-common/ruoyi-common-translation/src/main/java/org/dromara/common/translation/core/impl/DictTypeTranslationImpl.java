@@ -20,9 +20,10 @@ public class DictTypeTranslationImpl implements TranslationInterface<String> {
 
     @Override
     public String translation(Object key, String other) {
-        if (key instanceof String dictValue && StringUtils.isNotBlank(other)) {
-            return dictService.getDictLabel(other, dictValue);
+        if (key == null || StringUtils.isBlank(other)) {
+            return null;
         }
-        return null;
+        String dictValue = key instanceof String s ? s : String.valueOf(key);
+        return dictService.getDictLabel(other, dictValue);
     }
 }

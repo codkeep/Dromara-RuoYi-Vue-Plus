@@ -85,9 +85,19 @@ public class CoTenderSupplierVo implements Serializable {
     private List<String> qualificationFiles;
 
     /**
+     * 资质文件ID（页面辅助字段）
+     */
+    private List<String> qualificationFileIds;
+
+    /**
      * 投标文件（页面辅助字段）
      */
     private List<String> bidFiles;
+
+    /**
+     * 投标文件ID（页面辅助字段）
+     */
+    private List<String> bidFileIds;
 
 
 }

@@ -105,6 +105,11 @@ public class SysFile extends TenantEntity {
     private Long businessId;
 
     /**
+     * 位置
+     */
+    private Integer position;
+
+    /**
      * 备注
      */
     private String remark;

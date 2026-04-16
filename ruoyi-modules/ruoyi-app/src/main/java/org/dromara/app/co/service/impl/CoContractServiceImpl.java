@@ -1,24 +1,42 @@
 package org.dromara.app.co.service.impl;
 
-import org.dromara.common.core.utils.MapstructUtils;
-import org.dromara.common.core.utils.StringUtils;
-import org.dromara.common.mybatis.core.page.TableDataInfo;
-import org.dromara.common.mybatis.core.page.PageQuery;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Service;
-import org.dromara.app.co.domain.bo.CoContractBo;
-import org.dromara.app.co.domain.vo.CoContractVo;
 import org.dromara.app.co.domain.CoContract;
+import org.dromara.app.co.domain.CoContractPaymentRecord;
+import org.dromara.app.co.domain.bo.CoContractBo;
+import org.dromara.app.co.domain.vo.CoContractStatsVo;
+import org.dromara.app.co.domain.vo.CoContractVo;
+import org.dromara.app.co.domain.vo.CoRelatedPartyVo;
 import org.dromara.app.co.mapper.CoContractMapper;
+import org.dromara.app.co.mapper.CoContractPaymentRecordMapper;
+import org.dromara.app.co.mapper.CoRelatedPartyMapper;
 import org.dromara.app.co.service.ICoContractService;
+import org.dromara.app.pj.domain.vo.PjProjectVo;
+import org.dromara.app.pj.mapper.PjProjectMapper;
+import org.dromara.common.core.exception.ServiceException;
+import org.dromara.common.core.utils.MapstructUtils;
+import org.dromara.common.core.utils.StringUtils;
+import org.dromara.common.mybatis.core.page.PageQuery;
+import org.dromara.common.mybatis.core.page.TableDataInfo;
+import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.sql.Timestamp;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
-import java.util.Collection;
+import java.util.Objects;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 /**
  * 公司合同Service业务层处理
@@ -32,6 +50,9 @@ import java.util.Collection;
 public class CoContractServiceImpl implements ICoContractService {
 
     private final CoContractMapper baseMapper;
+    private final CoContractPaymentRecordMapper coContractPaymentRecordMapper;
+    private final CoRelatedPartyMapper coRelatedPartyMapper;
+    private final PjProjectMapper pjProjectMapper;
 
     /**
      * 查询公司合同
@@ -40,8 +61,15 @@ public class CoContractServiceImpl implements ICoContractService {
      * @return 公司合同
      */
     @Override
-    public CoContractVo queryById(Long id){
-        return baseMapper.selectVoById(id);
+    public CoContractVo queryById(Long id) {
+        CoContractVo vo = baseMapper.selectVoById(id);
+        if (vo == null) {
+            return null;
+        }
+        List<CoContractVo> list = new ArrayList<>();
+        list.add(vo);
+        enrichContracts(list);
+        return list.get(0);
     }
 
     /**
@@ -55,6 +83,7 @@ public class CoContractServiceImpl implements ICoContractService {
     public TableDataInfo<CoContractVo> queryPageList(CoContractBo bo, PageQuery pageQuery) {
         LambdaQueryWrapper<CoContract> lqw = buildQueryWrapper(bo);
         Page<CoContractVo> result = baseMapper.selectVoPage(pageQuery.build(), lqw);
+        enrichContracts(result.getRecords());
         return TableDataInfo.build(result);
     }
 
@@ -67,14 +96,49 @@ public class CoContractServiceImpl implements ICoContractService {
     @Override
     public List<CoContractVo> queryList(CoContractBo bo) {
         LambdaQueryWrapper<CoContract> lqw = buildQueryWrapper(bo);
-        return baseMapper.selectVoList(lqw);
+        List<CoContractVo> list = baseMapper.selectVoList(lqw);
+        enrichContracts(list);
+        return list;
+    }
+
+    @Override
+    public CoContractStatsVo queryStats(CoContractBo bo) {
+        List<CoContract> contracts = baseMapper.selectList(buildQueryWrapper(bo));
+        CoContractStatsVo stats = new CoContractStatsVo();
+        stats.setTotalCount((long) contracts.size());
+        stats.setContractAmountTotal(BigDecimal.ZERO);
+        stats.setReceivableAmountTotal(BigDecimal.ZERO);
+        stats.setPayableAmountTotal(BigDecimal.ZERO);
+        stats.setBondAmountTotal(BigDecimal.ZERO);
+        if (contracts.isEmpty()) {
+            return stats;
+        }
+        Map<Long, PaymentSummary> paymentSummaryMap = buildPaymentSummaryMap(
+            contracts.stream().map(CoContract::getId).collect(Collectors.toSet())
+        );
+        for (CoContract contract : contracts) {
+            BigDecimal contractAmount = zeroIfNull(contract.getContractAmount());
+            BigDecimal performanceBondAmount = zeroIfNull(contract.getPerformanceBondAmount());
+            BigDecimal tailAmount = zeroIfNull(contract.getTailAmount());
+            PaymentSummary paymentSummary = paymentSummaryMap.getOrDefault(contract.getId(), PaymentSummary.empty());
+            stats.setContractAmountTotal(stats.getContractAmountTotal().add(contractAmount));
+            stats.setReceivableAmountTotal(stats.getReceivableAmountTotal().add(nonNegative(contractAmount.subtract(paymentSummary.receivedAmount))));
+            stats.setPayableAmountTotal(stats.getPayableAmountTotal().add(nonNegative(contractAmount.subtract(paymentSummary.paidAmount))));
+            stats.setBondAmountTotal(stats.getBondAmountTotal().add(performanceBondAmount).add(tailAmount));
+        }
+        return stats;
     }
 
     private LambdaQueryWrapper<CoContract> buildQueryWrapper(CoContractBo bo) {
         Map<String, Object> params = bo.getParams();
         LambdaQueryWrapper<CoContract> lqw = Wrappers.lambdaQuery();
-        lqw.orderByAsc(CoContract::getId);
+        lqw.orderByDesc(CoContract::getSignDate).orderByDesc(CoContract::getId);
         lqw.eq(bo.getContractCategory() != null, CoContract::getContractCategory, bo.getContractCategory());
+        lqw.eq(bo.getContractStatus() != null, CoContract::getContractStatus, bo.getContractStatus());
+        lqw.and(StringUtils.isNotBlank(bo.getKeyword()), w -> w
+            .like(CoContract::getContractName, bo.getKeyword())
+            .or()
+            .like(CoContract::getContractCode, bo.getKeyword()));
         lqw.like(StringUtils.isNotBlank(bo.getContractName()), CoContract::getContractName, bo.getContractName());
         lqw.eq(StringUtils.isNotBlank(bo.getContractCode()), CoContract::getContractCode, bo.getContractCode());
         lqw.eq(bo.getProjectId() != null, CoContract::getProjectId, bo.getProjectId());
@@ -91,6 +155,13 @@ public class CoContractServiceImpl implements ICoContractService {
         lqw.eq(bo.getQualificationPartyId() != null, CoContract::getQualificationPartyId, bo.getQualificationPartyId());
         lqw.eq(bo.getProjectManagerId() != null, CoContract::getProjectManagerId, bo.getProjectManagerId());
         lqw.eq(bo.getSignDate() != null, CoContract::getSignDate, bo.getSignDate());
+        applySignDateRangeFilter(lqw, params);
+        if (bo.getRelatedPartyId() != null) {
+            Long pid = bo.getRelatedPartyId();
+            lqw.and(w -> w.eq(CoContract::getOwnerPartyId, pid)
+                .or().eq(CoContract::getPartyBId, pid)
+                .or().eq(CoContract::getQualificationPartyId, pid));
+        }
         return lqw;
     }
 
@@ -127,8 +198,24 @@ public class CoContractServiceImpl implements ICoContractService {
     /**
      * 保存前的数据校验
      */
-    private void validEntityBeforeSave(CoContract entity){
-        //TODO 做一些数据校验,如唯一约束
+    private void validEntityBeforeSave(CoContract entity) {
+        entity.setContractName(StringUtils.trim(entity.getContractName()));
+        entity.setContractCode(StringUtils.trim(entity.getContractCode()));
+        entity.setOwnerContactPerson(StringUtils.trim(entity.getOwnerContactPerson()));
+        entity.setOwnerContactPhone(StringUtils.trim(entity.getOwnerContactPhone()));
+        entity.setRemark(StringUtils.trim(entity.getRemark()));
+        entity.setContractStatus(entity.getContractStatus() == null ? 1L : entity.getContractStatus());
+        entity.setContractAmount(zeroIfNull(entity.getContractAmount()));
+        entity.setPerformanceBondAmount(zeroIfNull(entity.getPerformanceBondAmount()));
+        entity.setTailAmount(zeroIfNull(entity.getTailAmount()));
+        entity.setTailRatio(zeroIfNull(entity.getTailRatio()));
+
+        Long count = baseMapper.selectCount(Wrappers.<CoContract>lambdaQuery()
+            .eq(CoContract::getContractCode, entity.getContractCode())
+            .ne(entity.getId() != null, CoContract::getId, entity.getId()));
+        if (count != null && count > 0) {
+            throw new ServiceException("合同编号已存在，请重新输入");
+        }
     }
 
     /**
@@ -140,9 +227,185 @@ public class CoContractServiceImpl implements ICoContractService {
      */
     @Override
     public Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid) {
-        if(isValid){
-            //TODO 做一些业务上的校验,判断是否需要校验
+        if (isValid) {
+            Long paymentCount = coContractPaymentRecordMapper.selectCount(Wrappers.<CoContractPaymentRecord>lambdaQuery()
+                .in(CoContractPaymentRecord::getContractId, ids));
+            if (paymentCount != null && paymentCount > 0) {
+                throw new ServiceException("当前合同已存在收付款记录，无法删除");
+            }
         }
         return baseMapper.deleteByIds(ids) > 0;
+    }
+
+    private void enrichContracts(List<CoContractVo> contracts) {
+        if (contracts == null || contracts.isEmpty()) {
+            return;
+        }
+        Map<Long, CoRelatedPartyVo> partyMap = loadPartyMap(contracts);
+        Map<Long, PjProjectVo> projectMap = loadProjectMap(contracts);
+        Map<Long, PaymentSummary> paymentSummaryMap = buildPaymentSummaryMap(
+            contracts.stream().map(CoContractVo::getId).collect(Collectors.toSet())
+        );
+
+        for (CoContractVo contract : contracts) {
+            contract.setOwnerPartyName(resolvePartyName(partyMap, contract.getOwnerPartyId()));
+            contract.setPartyBName(resolvePartyName(partyMap, contract.getPartyBId()));
+            contract.setQualificationPartyName(resolvePartyName(partyMap, contract.getQualificationPartyId()));
+
+            PjProjectVo project = projectMap.get(contract.getProjectId());
+            BigDecimal settlementAmount = project == null ? BigDecimal.ZERO : toBigDecimal(project.getSettlementAmount());
+            contract.setProjectName(project == null ? null : project.getProjectName());
+            contract.setValidUntil(project == null ? null : project.getExpectedFinishDate());
+            contract.setSettlementAmount(settlementAmount);
+            contract.setSettlementRatio(calculateRatio(settlementAmount, contract.getContractAmount()));
+            contract.setQualityBondAmount(zeroIfNull(contract.getTailAmount()));
+            contract.setQualityBondRatio(zeroIfNull(contract.getTailRatio()));
+
+            PaymentSummary paymentSummary = paymentSummaryMap.getOrDefault(contract.getId(), PaymentSummary.empty());
+            BigDecimal contractAmount = zeroIfNull(contract.getContractAmount());
+            contract.setReceivedAmount(paymentSummary.receivedAmount);
+            contract.setPaidAmount(paymentSummary.paidAmount);
+            contract.setReceivableAmount(nonNegative(contractAmount.subtract(paymentSummary.receivedAmount)));
+            contract.setPayableAmount(nonNegative(contractAmount.subtract(paymentSummary.paidAmount)));
+            contract.setReceiptProgress(calculateRatio(paymentSummary.receivedAmount, contractAmount));
+            contract.setPaymentProgress(calculateRatio(paymentSummary.paidAmount, contractAmount));
+        }
+    }
+
+    private Map<Long, CoRelatedPartyVo> loadPartyMap(List<CoContractVo> contracts) {
+        Set<Long> ids = contracts.stream()
+            .flatMap(contract -> java.util.stream.Stream.of(
+                contract.getOwnerPartyId(),
+                contract.getPartyBId(),
+                contract.getQualificationPartyId()
+            ))
+            .filter(Objects::nonNull)
+            .collect(Collectors.toSet());
+        if (ids.isEmpty()) {
+            return Collections.emptyMap();
+        }
+        return coRelatedPartyMapper.selectVoByIds(ids).stream()
+            .collect(Collectors.toMap(CoRelatedPartyVo::getId, Function.identity(), (left, right) -> left));
+    }
+
+    private Map<Long, PjProjectVo> loadProjectMap(List<CoContractVo> contracts) {
+        Set<Long> projectIds = contracts.stream()
+            .map(CoContractVo::getProjectId)
+            .filter(Objects::nonNull)
+            .collect(Collectors.toSet());
+        if (projectIds.isEmpty()) {
+            return Collections.emptyMap();
+        }
+        return pjProjectMapper.selectVoByIds(projectIds).stream()
+            .collect(Collectors.toMap(PjProjectVo::getId, Function.identity(), (left, right) -> left));
+    }
+
+    private Map<Long, PaymentSummary> buildPaymentSummaryMap(Set<Long> contractIds) {
+        if (contractIds == null || contractIds.isEmpty()) {
+            return Collections.emptyMap();
+        }
+        List<CoContractPaymentRecord> records = coContractPaymentRecordMapper.selectList(Wrappers.<CoContractPaymentRecord>lambdaQuery()
+            .in(CoContractPaymentRecord::getContractId, contractIds));
+        return records.stream().collect(Collectors.toMap(
+            CoContractPaymentRecord::getContractId,
+            PaymentSummary::of,
+            PaymentSummary::merge
+        ));
+    }
+
+    private void applySignDateRangeFilter(LambdaQueryWrapper<CoContract> lqw, Map<String, Object> params) {
+        if (params == null || params.isEmpty()) {
+            return;
+        }
+        Date beginSignDate = parseParamDate(params.get("beginSignDate"));
+        Date endSignDate = parseParamDate(params.get("endSignDate"));
+        if (beginSignDate != null) {
+            lqw.ge(CoContract::getSignDate, beginSignDate);
+        }
+        if (endSignDate != null) {
+            lqw.le(CoContract::getSignDate, endSignDate);
+        }
+    }
+
+    private Date parseParamDate(Object value) {
+        if (value instanceof Date date) {
+            return date;
+        }
+        if (value instanceof String str && StringUtils.isNotBlank(str)) {
+            try {
+                return Timestamp.valueOf(str.replace("T", " "));
+            } catch (IllegalArgumentException ignored) {
+                return null;
+            }
+        }
+        return null;
+    }
+
+    private String resolvePartyName(Map<Long, CoRelatedPartyVo> partyMap, Long partyId) {
+        if (partyId == null || partyMap.isEmpty()) {
+            return null;
+        }
+        CoRelatedPartyVo party = partyMap.get(partyId);
+        return party == null ? null : party.getCompanyName();
+    }
+
+    private BigDecimal zeroIfNull(BigDecimal value) {
+        return value == null ? BigDecimal.ZERO : value;
+    }
+
+    private BigDecimal toBigDecimal(Number value) {
+        if (value == null) {
+            return BigDecimal.ZERO;
+        }
+        if (value instanceof BigDecimal decimal) {
+            return decimal;
+        }
+        return new BigDecimal(String.valueOf(value));
+    }
+
+    private BigDecimal calculateRatio(BigDecimal current, BigDecimal total) {
+        if (total == null || total.compareTo(BigDecimal.ZERO) <= 0 || current == null) {
+            return BigDecimal.ZERO;
+        }
+        return current.multiply(BigDecimal.valueOf(100)).divide(total, 2, RoundingMode.HALF_UP);
+    }
+
+    private BigDecimal nonNegative(BigDecimal value) {
+        if (value == null || value.compareTo(BigDecimal.ZERO) < 0) {
+            return BigDecimal.ZERO;
+        }
+        return value;
+    }
+
+    private static final class PaymentSummary {
+        private final BigDecimal receivedAmount;
+        private final BigDecimal paidAmount;
+
+        private PaymentSummary(BigDecimal receivedAmount, BigDecimal paidAmount) {
+            this.receivedAmount = receivedAmount;
+            this.paidAmount = paidAmount;
+        }
+
+        private static PaymentSummary of(CoContractPaymentRecord record) {
+            BigDecimal amount = record.getActualAmount() == null ? BigDecimal.ZERO : record.getActualAmount();
+            if (Objects.equals(record.getRecordType(), 1L)) {
+                return new PaymentSummary(amount, BigDecimal.ZERO);
+            }
+            if (Objects.equals(record.getRecordType(), 2L)) {
+                return new PaymentSummary(BigDecimal.ZERO, amount);
+            }
+            return empty();
+        }
+
+        private static PaymentSummary merge(PaymentSummary left, PaymentSummary right) {
+            return new PaymentSummary(
+                left.receivedAmount.add(right.receivedAmount),
+                left.paidAmount.add(right.paidAmount)
+            );
+        }
+
+        private static PaymentSummary empty() {
+            return new PaymentSummary(BigDecimal.ZERO, BigDecimal.ZERO);
+        }
     }
 }

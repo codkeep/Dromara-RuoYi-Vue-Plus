@@ -80,10 +80,21 @@ export interface FileVO {
   businessId: string | number;
 
   /**
+   * 位置
+   */
+  position?: number;
+
+  /**
    * 备注
    */
   remark: string;
 
+}
+
+export interface FileUploadVO {
+  fileId: string;
+  fileName: string;
+  url: string;
 }
 
 export interface FileForm extends BaseEntity {
@@ -168,6 +179,11 @@ export interface FileForm extends BaseEntity {
   businessId?: string | number;
 
   /**
+   * 位置
+   */
+  position?: number;
+
+  /**
    * 备注
    */
   remark?: string;
@@ -250,6 +266,11 @@ export interface FileQuery extends PageQuery {
    * 业务id
    */
   businessId?: string | number;
+
+  /**
+   * 位置
+   */
+  position?: number;
 
   /**
    * 日期范围参数

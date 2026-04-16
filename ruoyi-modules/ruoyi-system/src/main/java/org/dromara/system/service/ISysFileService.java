@@ -4,9 +4,13 @@ import org.dromara.system.domain.vo.SysFileVo;
 import org.dromara.system.domain.bo.SysFileBo;
 import org.dromara.common.mybatis.core.page.TableDataInfo;
 import org.dromara.common.mybatis.core.page.PageQuery;
+import org.springframework.web.multipart.MultipartFile;
+
+import jakarta.servlet.http.HttpServletResponse;
 
 import java.util.Collection;
 import java.util.List;
+import java.io.IOException;
 
 /**
  * 文件Service接口
@@ -40,6 +44,31 @@ public interface ISysFileService {
      * @return 文件列表
      */
     List<SysFileVo> queryList(SysFileBo bo);
+
+    /**
+     * 根据主键集合查询文件列表
+     *
+     * @param ids 主键集合
+     * @return 文件列表
+     */
+    List<SysFileVo> listByIds(Collection<Long> ids);
+
+    /**
+     * 上传本地文件并写入 sys_file
+     *
+     * @param file 文件
+     * @param bo   附带业务字段
+     * @return 文件信息
+     */
+    SysFileVo upload(MultipartFile file, SysFileBo bo);
+
+    /**
+     * 根据主键下载文件
+     *
+     * @param id       文件ID
+     * @param response 响应
+     */
+    void download(Long id, HttpServletResponse response) throws IOException;
 
     /**
      * 新增文件

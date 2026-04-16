@@ -4,10 +4,10 @@ import org.dromara.common.tenant.core.TenantEntity;
 import com.baomidou.mybatisplus.annotation.*;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-import java.util.Date;
-import com.fasterxml.jackson.annotation.JsonFormat;
 
 import java.io.Serial;
+import java.math.BigDecimal;
+import java.util.Date;
 
 /**
  * 合同收付款记录对象 co_contract_payment_record
@@ -47,7 +47,7 @@ public class CoContractPaymentRecord extends TenantEntity {
     /**
      * 实际金额(元)
      */
-    private Long actualAmount;
+    private BigDecimal actualAmount;
 
     /**
      * 收/付款方式字典项ID

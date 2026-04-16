@@ -104,6 +104,11 @@ public class SysFileBo extends BaseEntity {
     private Long businessId;
 
     /**
+     * 位置
+     */
+    private Integer position;
+
+    /**
      * 备注
      */
     private String remark;
