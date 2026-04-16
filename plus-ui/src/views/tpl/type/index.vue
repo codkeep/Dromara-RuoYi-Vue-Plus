@@ -192,6 +192,60 @@
         </div>
       </template>
     </el-dialog>
+
+    <el-dialog v-model="stageDialog.visible" :title="stageDialog.title" width="960px" append-to-body destroy-on-close class="type-stage-dialog">
+      <div class="type-stage-dialog__toolbar">
+        <el-button type="primary" icon="Plus" @click="handleAddStage" v-hasPermi="['tpl:stage:add']">新增</el-button>
+      </div>
+
+      <el-table v-loading="stageLoading" :data="stageList" border class="type-stage-dialog__table">
+        <el-table-column label="序号" type="index" width="100" align="center" :index="stageIndexMethod" />
+        <el-table-column label="阶段名称" align="center" prop="stageName" min-width="260" />
+        <el-table-column label="排序" align="center" prop="sortNo" width="180" />
+        <el-table-column label="操作" align="center" min-width="220">
+          <template #default="scope">
+            <el-button link type="primary" icon="Edit" @click="handleUpdateStage(scope.row)" v-hasPermi="['tpl:stage:edit']">修改</el-button>
+            <el-button link type="danger" icon="Delete" @click="handleDeleteStage(scope.row)" v-hasPermi="['tpl:stage:remove']">删除</el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+
+      <div class="type-stage-dialog__footer">
+        <pagination
+          v-show="stageTotal > 0"
+          v-model:page="stageQueryParams.pageNum"
+          v-model:limit="stageQueryParams.pageSize"
+          :total="stageTotal"
+          @pagination="getStageList"
+        />
+      </div>
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button @click="stageDialog.visible = false">取 消</el-button>
+          <el-button type="primary" @click="stageDialog.visible = false">确 定</el-button>
+        </div>
+      </template>
+    </el-dialog>
+
+    <el-dialog v-model="stageFormDialog.visible" :title="stageFormDialog.title" width="560px" append-to-body destroy-on-close class="type-stage-form-dialog">
+      <el-form ref="stageFormRef" :model="stageForm" :rules="stageRules" label-width="88px">
+        <el-form-item label="阶段名称" prop="stageName">
+          <el-input v-model="stageForm.stageName" placeholder="请输入阶段名称" />
+        </el-form-item>
+        <el-form-item label="排序" prop="sortNo">
+          <el-input-number v-model="stageForm.sortNo" :min="1" controls-position="right" class="type-stage-form-dialog__number" />
+        </el-form-item>
+        <el-form-item label="备注" prop="remark">
+          <el-input v-model="stageForm.remark" type="textarea" :rows="4" resize="none" placeholder="请输入备注" />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button @click="cancelStageFormDialog">取 消</el-button>
+          <el-button :loading="stageButtonLoading" type="primary" @click="submitStageForm">确 定</el-button>
+        </div>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -201,6 +255,8 @@ import { listType, getType, delType, addType, updateType } from '@/api/tpl/type'
 import { TypeVO, TypeQuery, TypeForm } from '@/api/tpl/type/types';
 import { listPost, getPost, delPost, addPost, updatePost } from '@/api/tpl/post';
 import { PostVO, PostQuery, PostForm } from '@/api/tpl/post/types';
+import { listStage, getStage, delStage, addStage, updateStage } from '@/api/tpl/stage';
+import { StageVO, StageQuery, StageForm } from '@/api/tpl/stage/types';
 import { listData } from '@/api/system/dict/data';
 import { DictDataVO } from '@/api/system/dict/data/types';
 import { listPermission } from '@/api/pj/permission';
@@ -221,6 +277,10 @@ const postList = ref<PostVO[]>([]);
 const postLoading = ref(false);
 const postButtonLoading = ref(false);
 const postTotal = ref(0);
+const stageList = ref<StageVO[]>([]);
+const stageLoading = ref(false);
+const stageButtonLoading = ref(false);
+const stageTotal = ref(0);
 const permissionLoading = ref(false);
 const permissionSaving = ref(false);
 const permissionPostList = ref<PostVO[]>([]);
@@ -232,6 +292,7 @@ const savedPermissionMap = ref<Record<string, PostPermissionVO[]>>({});
 
 const typeFormRef = ref<ElFormInstance>();
 const postFormRef = ref<ElFormInstance>();
+const stageFormRef = ref<ElFormInstance>();
 
 const dialog = reactive<DialogOption>({
   visible: false,
@@ -245,6 +306,16 @@ const configDialog = reactive({
 });
 
 const postDialog = reactive<DialogOption>({
+  visible: false,
+  title: ''
+});
+
+const stageDialog = reactive<DialogOption>({
+  visible: false,
+  title: ''
+});
+
+const stageFormDialog = reactive<DialogOption>({
   visible: false,
   title: ''
 });
@@ -296,6 +367,29 @@ const postQueryParams = reactive<PostQuery>({
 
 const postRules: ElFormRules = {
   postName: [{ required: true, message: '岗位名称不能为空', trigger: 'blur' }],
+  sortNo: [{ required: true, message: '排序不能为空', trigger: 'blur' }]
+};
+
+const initStageFormData: StageForm = {
+  id: undefined,
+  templateId: undefined,
+  stageName: undefined,
+  sortNo: 1,
+  remark: undefined
+};
+
+const stageForm = ref<StageForm>({ ...initStageFormData });
+const stageQueryParams = reactive<StageQuery>({
+  pageNum: 1,
+  pageSize: 10,
+  templateId: undefined,
+  stageName: undefined,
+  sortNo: undefined,
+  params: {}
+});
+
+const stageRules: ElFormRules = {
+  stageName: [{ required: true, message: '阶段名称不能为空', trigger: 'blur' }],
   sortNo: [{ required: true, message: '排序不能为空', trigger: 'blur' }]
 };
 
@@ -409,6 +503,34 @@ const getPostList = async () => {
     postLoading.value = false;
   }
 };
+
+const resetStageForm = () => {
+  stageForm.value = {
+    ...initStageFormData,
+    templateId: currentType.value?.id,
+    sortNo: 1
+  };
+  stageFormRef.value?.resetFields();
+};
+
+const getStageList = async () => {
+  if (!currentType.value?.id) {
+    stageList.value = [];
+    stageTotal.value = 0;
+    return;
+  }
+  stageLoading.value = true;
+  stageQueryParams.templateId = currentType.value.id;
+  try {
+    const res = await listStage(stageQueryParams);
+    stageList.value = res.rows;
+    stageTotal.value = res.total;
+  } finally {
+    stageLoading.value = false;
+  }
+};
+
+const stageIndexMethod = (index: number) => (stageQueryParams.pageNum - 1) * stageQueryParams.pageSize + index + 1;
 
 const loadPermissionBaseData = async () => {
   const [dictRes, permissionRes] = await Promise.all([
@@ -623,6 +745,14 @@ const handleOpenRoleConfig = async (row: TypeVO) => {
   await getPostList();
 };
 
+const handleOpenStageConfig = async (row: TypeVO) => {
+  currentType.value = row;
+  stageDialog.visible = true;
+  stageDialog.title = '阶段配置';
+  stageQueryParams.pageNum = 1;
+  await getStageList();
+};
+
 watch(
   () => configDialog.activeTab,
   async (tab) => {
@@ -638,6 +768,12 @@ const handleAddPost = () => {
   postDialog.title = '新增岗位';
 };
 
+const handleAddStage = () => {
+  resetStageForm();
+  stageFormDialog.visible = true;
+  stageFormDialog.title = '新增阶段';
+};
+
 const handleUpdatePost = async (row: PostVO) => {
   resetPostForm();
   const res = await getPost(row.id);
@@ -648,9 +784,24 @@ const handleUpdatePost = async (row: PostVO) => {
   postDialog.title = '编辑岗位';
 };
 
+const handleUpdateStage = async (row: StageVO) => {
+  resetStageForm();
+  const res = await getStage(row.id);
+  stageForm.value = {
+    ...res.data
+  };
+  stageFormDialog.visible = true;
+  stageFormDialog.title = '编辑阶段';
+};
+
 const cancelPostDialog = () => {
   resetPostForm();
   postDialog.visible = false;
+};
+
+const cancelStageFormDialog = () => {
+  resetStageForm();
+  stageFormDialog.visible = false;
 };
 
 const submitPostForm = () => {
@@ -689,9 +840,49 @@ const handleDeletePost = async (row: PostVO) => {
   await getPostList();
 };
 
+const submitStageForm = () => {
+  if (!currentType.value?.id) {
+    proxy?.$modal.msgWarning('当前未选择模板类型');
+    return;
+  }
+  stageForm.value.templateId = currentType.value.id;
+  stageFormRef.value?.validate(async (valid: boolean) => {
+    if (!valid) {
+      return;
+    }
+    stageButtonLoading.value = true;
+    try {
+      if (stageForm.value.id) {
+        await updateStage(stageForm.value);
+      } else {
+        await addStage(stageForm.value);
+      }
+      proxy?.$modal.msgSuccess('操作成功');
+      stageFormDialog.visible = false;
+      await getStageList();
+    } finally {
+      stageButtonLoading.value = false;
+    }
+  });
+};
+
+const handleDeleteStage = async (row: StageVO) => {
+  await proxy?.$modal.confirm(`是否确认删除阶段“${row.stageName}”？`);
+  await delStage(row.id);
+  proxy?.$modal.msgSuccess('删除成功');
+  if (stageList.value.length === 1 && stageQueryParams.pageNum > 1) {
+    stageQueryParams.pageNum -= 1;
+  }
+  await getStageList();
+};
+
 const handleConfig = (title: string, row: TypeVO) => {
   if (title === '角色配置') {
     handleOpenRoleConfig(row);
+    return;
+  }
+  if (title === '阶段配置') {
+    handleOpenStageConfig(row);
     return;
   }
   proxy?.$modal.msgWarning(`${title}功能暂未接入，当前类型：${row.typeName}`);
@@ -1006,6 +1197,46 @@ onMounted(() => {
   align-items: center;
   gap: 10px;
   flex-shrink: 0;
+}
+
+.type-stage-dialog__toolbar {
+  display: flex;
+  justify-content: flex-start;
+  margin-bottom: 16px;
+}
+
+.type-stage-dialog__footer {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 16px;
+}
+
+.type-stage-form-dialog__number {
+  width: 100%;
+}
+
+::deep(.type-stage-dialog .el-dialog),
+::deep(.type-stage-form-dialog .el-dialog) {
+  border-radius: 14px;
+}
+
+::deep(.type-stage-dialog .el-dialog__header),
+::deep(.type-stage-form-dialog .el-dialog__header) {
+  padding: 22px 28px 18px;
+  margin-right: 0;
+  border-bottom: 1px solid var(--el-border-color-light);
+}
+
+::deep(.type-stage-dialog .el-dialog__body) {
+  padding: 20px 24px 24px;
+}
+
+::deep(.type-stage-form-dialog .el-dialog__body) {
+  padding: 20px 28px 10px;
+}
+
+::deep(.type-stage-form-dialog .el-dialog__footer) {
+  padding: 20px 28px 24px;
 }
 
 :deep(.type-post-dialog .el-dialog) {
