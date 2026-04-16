@@ -38,6 +38,9 @@ public class TplPostPermissionBo extends BaseEntity {
     @NotNull(message = "权限id不能为空", groups = { AddGroup.class, EditGroup.class })
     private Long permissionId;
 
+    @NotNull(message = "权限分类id不能为空", groups = { AddGroup.class, EditGroup.class })
+    private Long type;
+
     /**
      * 状态 1:正常 0:删除
      */

@@ -15,6 +15,11 @@ export interface PostPermissionVO {
   permissionId: string | number;
 
   /**
+   * 权限分类id
+   */
+  type?: string | number;
+
+  /**
    * 状态 1:正常 0:删除
    */
   state: number;
@@ -48,6 +53,11 @@ export interface PostPermissionForm extends BaseEntity {
   permissionId?: string | number;
 
   /**
+   * 权限分类id
+   */
+  type?: string | number;
+
+  /**
    * 状态 1:正常 0:删除
    */
   state?: number;
@@ -75,6 +85,11 @@ export interface PostPermissionQuery extends PageQuery {
    * 权限id
    */
   permissionId?: string | number;
+
+  /**
+   * 权限分类id
+   */
+  type?: string | number;
 
   /**
    * 状态 1:正常 0:删除

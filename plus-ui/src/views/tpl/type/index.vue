@@ -73,7 +73,7 @@
       </template>
     </el-dialog>
 
-    <el-dialog v-model="configDialog.visible" :title="configDialog.title" width="960px" append-to-body destroy-on-close class="type-config-dialog">
+    <el-dialog v-model="configDialog.visible" :title="configDialog.title" width="1200px" append-to-body destroy-on-close class="type-config-dialog">
       <div class="type-config-dialog__intro">配置项目的基本信息、归档策略和权限设置</div>
       <el-tabs v-model="configDialog.activeTab" class="type-config-dialog__tabs">
         <el-tab-pane label="项目岗位" name="post">
@@ -108,8 +108,69 @@
           </div>
         </el-tab-pane>
         <el-tab-pane label="项目权限管理" name="permission">
-          <div class="type-config-placeholder">
-            <el-empty description="项目权限管理页签下次再接入，本次先处理项目岗位。" />
+          <div v-loading="permissionLoading" class="type-config-permission">
+            <div class="type-config-permission__sidebar">
+              <div class="type-config-permission__sidebar-title">
+                <el-icon><UserFilled /></el-icon>
+                <span>角色列表</span>
+              </div>
+              <div v-if="permissionPostList.length" class="type-config-role-list">
+                <div
+                  v-for="item in permissionPostList"
+                  :key="item.id"
+                  :class="['type-config-role-item', { 'is-active': item.id === activePermissionPostId }]"
+                  @click="handleSelectPermissionPost(item)"
+                >
+                  <div class="type-config-role-item__name">{{ item.postName }}</div>
+                  <div class="type-config-role-item__count">已选 {{ getPermissionCount(item.id) }} 项权限</div>
+                </div>
+              </div>
+              <el-empty v-else description="暂无项目岗位数据" />
+            </div>
+
+            <div class="type-config-permission__content">
+              <div v-if="activePermissionPost" class="type-config-permission__content-header">
+                <div class="type-config-permission__content-title">
+                  <el-icon><User /></el-icon>
+                  <span>{{ activePermissionPost.postName }}</span>
+                </div>
+                <div class="type-config-permission__content-actions">
+                  <el-button type="primary" :loading="permissionSaving" :disabled="!hasPermissionChanges" @click="submitPermissionSelection">保存</el-button>
+                  <el-button :disabled="!hasPermissionChanges" @click="resetPermissionSelection">重置</el-button>
+                </div>
+              </div>
+
+              <template v-if="activePermissionPost">
+                <div v-if="permissionGroupList.length" class="type-config-permission__groups">
+                  <div v-for="group in permissionGroupList" :key="group.dictCode" class="type-config-permission-card">
+                    <div class="type-config-permission-card__header">
+                      <div class="type-config-permission-card__title">{{ group.dictLabel }}</div>
+                      <el-switch
+                        :model-value="isGroupChecked(group)"
+                        inline-prompt
+                        active-text="开"
+                        inactive-text="关"
+                        @change="(value) => handlePermissionGroupChange(group, value)"
+                      />
+                    </div>
+                    <div v-if="group.permissions.length" class="type-config-permission-card__body">
+                      <el-checkbox
+                        v-for="permission in group.permissions"
+                        :key="permission.id"
+                        :model-value="isPermissionChecked(permission.id)"
+                        @change="(value) => handlePermissionItemChange(permission.id, value)"
+                      >
+                        {{ permission.name }}
+                      </el-checkbox>
+                    </div>
+                    <el-empty v-else description="该分类暂无权限明细" :image-size="60" />
+                  </div>
+                </div>
+                <el-empty v-else description="暂无权限分类或权限明细" />
+              </template>
+
+              <el-empty v-else description="请选择左侧角色查看权限" />
+            </div>
           </div>
         </el-tab-pane>
       </el-tabs>
@@ -135,11 +196,17 @@
 </template>
 
 <script setup name="Type" lang="ts">
-import { CollectionTag } from '@element-plus/icons-vue';
+import { CollectionTag, User, UserFilled } from '@element-plus/icons-vue';
 import { listType, getType, delType, addType, updateType } from '@/api/tpl/type';
 import { TypeVO, TypeQuery, TypeForm } from '@/api/tpl/type/types';
 import { listPost, getPost, delPost, addPost, updatePost } from '@/api/tpl/post';
 import { PostVO, PostQuery, PostForm } from '@/api/tpl/post/types';
+import { listData } from '@/api/system/dict/data';
+import { DictDataVO } from '@/api/system/dict/data/types';
+import { listPermission } from '@/api/pj/permission';
+import { PermissionVO } from '@/api/pj/permission/types';
+import { addPostPermission, delPostPermission, listPostPermission } from '@/api/tpl/postPermission';
+import { PostPermissionForm, PostPermissionVO } from '@/api/tpl/postPermission/types';
 
 const { proxy } = getCurrentInstance() as ComponentInternalInstance;
 const { sys_normal_disable } = toRefs<any>(proxy?.useDict('sys_normal_disable'));
@@ -154,6 +221,14 @@ const postList = ref<PostVO[]>([]);
 const postLoading = ref(false);
 const postButtonLoading = ref(false);
 const postTotal = ref(0);
+const permissionLoading = ref(false);
+const permissionSaving = ref(false);
+const permissionPostList = ref<PostVO[]>([]);
+const activePermissionPostId = ref<string | number>();
+const permissionTypeList = ref<DictDataVO[]>([]);
+const permissionList = ref<PermissionVO[]>([]);
+const permissionSelectionMap = ref<Record<string, Array<string>>>({});
+const savedPermissionMap = ref<Record<string, PostPermissionVO[]>>({});
 
 const typeFormRef = ref<ElFormInstance>();
 const postFormRef = ref<ElFormInstance>();
@@ -224,6 +299,52 @@ const postRules: ElFormRules = {
   sortNo: [{ required: true, message: '排序不能为空', trigger: 'blur' }]
 };
 
+const activePermissionPost = computed(() => permissionPostList.value.find((item) => item.id === activePermissionPostId.value));
+
+const permissionGroupList = computed(() =>
+  permissionTypeList.value.map((item) => ({
+    ...item,
+    permissions: permissionList.value.filter((permission) => String(permission.type) === String(item.dictValue))
+  }))
+);
+
+const currentPermissionSelection = computed(() => {
+  const postId = activePermissionPostId.value;
+  if (postId === undefined || postId === null) {
+    return [];
+  }
+  return permissionSelectionMap.value[String(postId)] || [];
+});
+
+const currentSavedPermissionList = computed(() => {
+  const postId = activePermissionPostId.value;
+  if (postId === undefined || postId === null) {
+    return [];
+  }
+  return savedPermissionMap.value[String(postId)] || [];
+});
+
+const permissionMetaMap = computed(() =>
+  permissionList.value.reduce(
+    (acc, item) => {
+      acc[String(item.id)] = item;
+      return acc;
+    },
+    {} as Record<string, PermissionVO>
+  )
+);
+
+const currentSavedPermissionIds = computed(() => currentSavedPermissionList.value.map((item) => String(item.permissionId)).sort());
+
+const hasPermissionChanges = computed(() => {
+  const currentIds = [...currentPermissionSelection.value].sort();
+  const savedIds = currentSavedPermissionIds.value;
+  if (currentIds.length !== savedIds.length) {
+    return true;
+  }
+  return currentIds.some((item, index) => item !== savedIds[index]);
+});
+
 /** 查询模板类型列表 */
 const getList = async () => {
   loading.value = true;
@@ -289,6 +410,210 @@ const getPostList = async () => {
   }
 };
 
+const loadPermissionBaseData = async () => {
+  const [dictRes, permissionRes] = await Promise.all([
+    listData({
+      pageNum: 1,
+      pageSize: 1000,
+      dictType: 'project_template_type',
+      dictName: '',
+      dictLabel: ''
+    }),
+    listPermission({
+      pageNum: 1,
+      pageSize: 1000
+    })
+  ]);
+  permissionTypeList.value = (dictRes.rows || []).sort((a, b) => Number(a.dictSort || 0) - Number(b.dictSort || 0));
+  permissionList.value = permissionRes.rows || [];
+};
+
+const getPermissionPostList = async () => {
+  if (!currentType.value?.id) {
+    permissionPostList.value = [];
+    activePermissionPostId.value = undefined;
+    permissionSelectionMap.value = {};
+    savedPermissionMap.value = {};
+    return;
+  }
+  const res = await listPost({
+    pageNum: 1,
+    pageSize: 1000,
+    templateTypeId: currentType.value.id
+  });
+  permissionPostList.value = res.rows || [];
+  permissionSelectionMap.value = permissionPostList.value.reduce(
+    (acc, item) => {
+      acc[String(item.id)] = permissionSelectionMap.value[String(item.id)] || [];
+      return acc;
+    },
+    {} as Record<string, Array<string>>
+  );
+  savedPermissionMap.value = permissionPostList.value.reduce(
+    (acc, item) => {
+      acc[String(item.id)] = savedPermissionMap.value[String(item.id)] || [];
+      return acc;
+    },
+    {} as Record<string, PostPermissionVO[]>
+  );
+  activePermissionPostId.value = permissionPostList.value[0]?.id;
+};
+
+const getSavedPostPermissionList = async () => {
+  const postIds = permissionPostList.value.map((item) => item.id);
+  if (!postIds.length) {
+    savedPermissionMap.value = {};
+    permissionSelectionMap.value = {};
+    return;
+  }
+  const responses = await Promise.all(
+    postIds.map((postId) =>
+      listPostPermission({
+        pageNum: 1,
+        pageSize: 1000,
+        postId,
+        state: 1
+      })
+    )
+  );
+  const nextSavedMap: Record<string, PostPermissionVO[]> = {};
+  const nextSelectionMap: Record<string, Array<string>> = {};
+  postIds.forEach((postId, index) => {
+    const key = String(postId);
+    const rows = (responses[index].rows || []).filter((item) => Number(item.state) === 1);
+    nextSavedMap[key] = rows;
+    nextSelectionMap[key] = rows.map((item) => String(item.permissionId));
+  });
+  savedPermissionMap.value = nextSavedMap;
+  permissionSelectionMap.value = nextSelectionMap;
+};
+
+const getCurrentPostPermissionList = async (postId: string | number) => {
+  const res = await listPostPermission({
+    pageNum: 1,
+    pageSize: 1000,
+    postId,
+    state: 1
+  });
+  const rows = (res.rows || []).filter((item) => Number(item.state) === 1);
+  const key = String(postId);
+  savedPermissionMap.value[key] = rows;
+  permissionSelectionMap.value[key] = rows.map((item) => String(item.permissionId));
+};
+
+const getPermissionViewData = async () => {
+  if (!currentType.value?.id) {
+    return;
+  }
+  permissionLoading.value = true;
+  try {
+    await Promise.all([loadPermissionBaseData(), getPermissionPostList()]);
+    await getSavedPostPermissionList();
+  } finally {
+    permissionLoading.value = false;
+  }
+};
+
+const handleSelectPermissionPost = (row: PostVO) => {
+  activePermissionPostId.value = row.id;
+};
+
+const isGroupChecked = (group: { permissions: PermissionVO[] }) =>
+  group.permissions.length > 0 && group.permissions.every((item) => currentPermissionSelection.value.includes(String(item.id)));
+
+const isPermissionChecked = (permissionId: string | number) => currentPermissionSelection.value.includes(String(permissionId));
+
+const handlePermissionGroupChange = (group: { permissions: PermissionVO[] }, value: string | number | boolean) => {
+  const postId = activePermissionPostId.value;
+  if (postId === undefined || postId === null) {
+    return;
+  }
+  const key = String(postId);
+  const selectedSet = new Set(permissionSelectionMap.value[key] || []);
+  const permissionIds = group.permissions.map((item) => String(item.id));
+  if (value) {
+    permissionIds.forEach((id) => selectedSet.add(id));
+  } else {
+    permissionIds.forEach((id) => selectedSet.delete(id));
+  }
+  permissionSelectionMap.value[key] = Array.from(selectedSet);
+};
+
+const handlePermissionItemChange = (permissionId: string | number, value: string | number | boolean) => {
+  const postId = activePermissionPostId.value;
+  if (postId === undefined || postId === null) {
+    return;
+  }
+  const key = String(postId);
+  const selectedSet = new Set(permissionSelectionMap.value[key] || []);
+  const targetId = String(permissionId);
+  if (value) {
+    selectedSet.add(targetId);
+  } else {
+    selectedSet.delete(targetId);
+  }
+  permissionSelectionMap.value[key] = Array.from(selectedSet);
+};
+
+const getPermissionCount = (postId?: string | number) => {
+  if (postId === undefined || postId === null) {
+    return permissionList.value.length;
+  }
+  return permissionSelectionMap.value[String(postId)]?.length || 0;
+};
+
+const resetPermissionSelection = () => {
+  const postId = activePermissionPostId.value;
+  if (postId === undefined || postId === null) {
+    return;
+  }
+  permissionSelectionMap.value[String(postId)] = currentSavedPermissionList.value.map((item) => String(item.permissionId));
+};
+
+const submitPermissionSelection = async () => {
+  const postId = activePermissionPostId.value;
+  if (postId === undefined || postId === null) {
+    proxy?.$modal.msgWarning('请先选择角色');
+    return;
+  }
+  if (!hasPermissionChanges.value) {
+    return;
+  }
+
+  const key = String(postId);
+  const selectedIds = Array.from(new Set(permissionSelectionMap.value[key] || []));
+  const savedList = savedPermissionMap.value[key] || [];
+  const savedIdMap = new Map(savedList.map((item) => [String(item.permissionId), item]));
+  const selectedIdSet = new Set(selectedIds);
+
+  const createPayloads: PostPermissionForm[] = selectedIds
+    .filter((permissionId) => !savedIdMap.has(permissionId))
+    .map((permissionId) => {
+      const permission = permissionMetaMap.value[permissionId];
+      return {
+        postId,
+        permissionId,
+        type: permission?.type,
+        state: 1
+      };
+    })
+    .filter((item) => item.type !== undefined);
+
+  const deleteIds = savedList.filter((item) => !selectedIdSet.has(String(item.permissionId))).map((item) => item.id);
+
+  permissionSaving.value = true;
+  try {
+    await Promise.all(createPayloads.map((item) => addPostPermission(item)));
+    if (deleteIds.length) {
+      await delPostPermission(deleteIds);
+    }
+    proxy?.$modal.msgSuccess('权限保存成功');
+    await getCurrentPostPermissionList(postId);
+  } finally {
+    permissionSaving.value = false;
+  }
+};
+
 const handleOpenRoleConfig = async (row: TypeVO) => {
   currentType.value = row;
   configDialog.visible = true;
@@ -297,6 +622,15 @@ const handleOpenRoleConfig = async (row: TypeVO) => {
   postQueryParams.pageNum = 1;
   await getPostList();
 };
+
+watch(
+  () => configDialog.activeTab,
+  async (tab) => {
+    if (tab === 'permission' && configDialog.visible) {
+      await getPermissionViewData();
+    }
+  }
+);
 
 const handleAddPost = () => {
   resetPostForm();
@@ -503,6 +837,137 @@ onMounted(() => {
   align-items: center;
   justify-content: center;
   min-height: 420px;
+}
+
+.type-config-permission {
+  display: flex;
+  gap: 16px;
+  min-height: 520px;
+}
+
+.type-config-permission__sidebar {
+  width: 240px;
+  padding: 16px;
+  border: 1px solid var(--el-border-color-light);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.type-config-permission__sidebar-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+  color: var(--el-text-color-primary);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.type-config-role-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.type-config-role-item {
+  padding: 14px 16px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: #fff;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.type-config-role-item:hover {
+  border-color: var(--el-color-primary-light-5);
+  background: var(--el-color-primary-light-9);
+}
+
+.type-config-role-item.is-active {
+  border-color: var(--el-color-primary-light-3);
+  background: var(--el-color-primary-light-9);
+  box-shadow: 0 0 0 1px rgb(64 158 255 / 12%);
+}
+
+.type-config-role-item__name {
+  color: var(--el-text-color-primary);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.type-config-role-item__count {
+  margin-top: 6px;
+  color: var(--el-text-color-secondary);
+  font-size: 13px;
+}
+
+.type-config-permission__content {
+  flex: 1;
+  min-width: 0;
+}
+
+.type-config-permission__content-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.type-config-permission__content-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--el-text-color-primary);
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.type-config-permission__content-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.type-config-permission__groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.type-config-permission-card {
+  border: 1px solid var(--el-border-color-light);
+  border-radius: 12px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.type-config-permission-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 56px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--el-border-color-lighter);
+}
+
+.type-config-permission-card__title {
+  color: var(--el-text-color-primary);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.type-config-permission-card__body {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 18px;
+  padding: 16px;
+}
+
+::deep(.type-config-permission-card__body .el-checkbox) {
+  margin-right: 0;
 }
 
 .type-config-post-list {

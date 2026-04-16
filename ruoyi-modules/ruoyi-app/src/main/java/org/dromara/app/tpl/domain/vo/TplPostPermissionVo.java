@@ -1,8 +1,11 @@
 package org.dromara.app.tpl.domain.vo;
 
+import jakarta.validation.constraints.NotNull;
 import org.dromara.app.tpl.domain.TplPostPermission;
 import cn.idev.excel.annotation.ExcelIgnoreUnannotated;
 import cn.idev.excel.annotation.ExcelProperty;
+import org.dromara.common.core.validate.AddGroup;
+import org.dromara.common.core.validate.EditGroup;
 import org.dromara.common.excel.annotation.ExcelDictFormat;
 import org.dromara.common.excel.convert.ExcelDictConvert;
 import io.github.linpeilie.annotations.AutoMapper;
@@ -45,6 +48,9 @@ public class TplPostPermissionVo implements Serializable {
      */
     @ExcelProperty(value = "权限id")
     private Long permissionId;
+
+    @ExcelProperty(value = "权限分类id")
+    private Long type;
 
     /**
      * 状态 1:正常 0:删除

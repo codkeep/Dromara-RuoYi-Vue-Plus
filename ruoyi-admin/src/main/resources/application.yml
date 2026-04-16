@@ -133,6 +133,7 @@ tenant:
     - sys_client
     - sys_oss_config
     - flow_spel
+    - tpl_post_permission
 
 # MyBatisPlus配置
 # https://baomidou.com/config/
