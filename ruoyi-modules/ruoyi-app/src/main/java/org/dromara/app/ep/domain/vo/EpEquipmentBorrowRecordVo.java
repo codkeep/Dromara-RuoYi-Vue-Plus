@@ -43,10 +43,25 @@ public class EpEquipmentBorrowRecordVo implements Serializable {
     private Long assetId;
 
     /**
+     * 资产编号
+     */
+    private String assetCode;
+
+    /**
+     * 资产名称
+     */
+    private String assetName;
+
+    /**
      * 借用人ID
      */
     @ExcelProperty(value = "借用人ID")
     private Long borrowUserId;
+
+    /**
+     * 借用人名称
+     */
+    private String borrowUserName;
 
     /**
      * 借用时间
@@ -77,6 +92,11 @@ public class EpEquipmentBorrowRecordVo implements Serializable {
      */
     @ExcelProperty(value = "归还人ID")
     private Long returnUserId;
+
+    /**
+     * 归还人名称
+     */
+    private String returnUserName;
 
     /**
      * 归还状况 1:完好 2:轻微损坏 3:严重损坏

@@ -26,6 +26,19 @@ export const getTaskExecute = (id) => {
 };
 
 /**
+ * 查询安全任务执行记录历史列表
+ * @param query
+ * @returns {*}
+ */
+export const listTaskExecuteHistory = (query) => {
+  return request({
+    url: '/safe/taskExecute/history/list',
+    method: 'get',
+    params: query
+  });
+};
+
+/**
  * 新增安全任务执行记录
  * @param data
  */

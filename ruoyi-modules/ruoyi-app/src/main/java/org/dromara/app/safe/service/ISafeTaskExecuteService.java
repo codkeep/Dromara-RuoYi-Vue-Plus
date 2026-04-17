@@ -1,6 +1,7 @@
 package org.dromara.app.safe.service;
 
 import org.dromara.app.safe.domain.vo.SafeTaskExecuteVo;
+import org.dromara.app.safe.domain.vo.SafeTaskExecuteHistoryVo;
 import org.dromara.app.safe.domain.bo.SafeTaskExecuteBo;
 import org.dromara.common.mybatis.core.page.TableDataInfo;
 import org.dromara.common.mybatis.core.page.PageQuery;
@@ -32,6 +33,15 @@ public interface ISafeTaskExecuteService {
      * @return 安全任务执行记录分页列表
      */
     TableDataInfo<SafeTaskExecuteVo> queryPageList(SafeTaskExecuteBo bo, PageQuery pageQuery);
+
+    /**
+     * 分页查询安全任务执行记录历史列表
+     *
+     * @param bo        查询条件
+     * @param pageQuery 分页参数
+     * @return 安全任务执行记录历史分页列表
+     */
+    TableDataInfo<SafeTaskExecuteHistoryVo> queryHistoryPageList(SafeTaskExecuteBo bo, PageQuery pageQuery);
 
     /**
      * 查询符合条件的安全任务执行记录列表

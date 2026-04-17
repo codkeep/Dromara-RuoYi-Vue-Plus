@@ -79,6 +79,12 @@ public class SafeTaskVo implements Serializable {
     private Date lastExecuteTime;
 
     /**
+     * 模板文件ID串
+     */
+    @ExcelProperty(value = "模板文件ID串")
+    private String templateFileIds;
+
+    /**
      * 备注
      */
     @ExcelProperty(value = "备注")

@@ -10,6 +10,7 @@ import lombok.EqualsAndHashCode;
 import jakarta.validation.constraints.*;
 import java.util.Date;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import java.util.List;
 
 /**
  * 会议预约业务对象 oa_meeting
@@ -73,6 +74,11 @@ public class OaMeetingBo extends BaseEntity {
      * 备注
      */
     private String remark;
+
+    /**
+     * 参会人员ID列表
+     */
+    private List<Long> attendeeUserIds;
 
 
 }

@@ -9,10 +9,13 @@ import org.dromara.common.excel.annotation.ExcelDictFormat;
 import org.dromara.common.excel.convert.ExcelDictConvert;
 import io.github.linpeilie.annotations.AutoMapper;
 import lombok.Data;
+import org.dromara.common.translation.annotation.Translation;
+import org.dromara.common.translation.constant.TransConstant;
 
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.Date;
+import java.util.List;
 
 
 
@@ -79,6 +82,12 @@ public class OaMeetingVo implements Serializable {
     private Long organizerUserId;
 
     /**
+     * 会议组织者
+     */
+    @Translation(type = TransConstant.USER_ID_TO_NICKNAME, mapper = "organizerUserId")
+    private String organizerUserName;
+
+    /**
      * 会议状态 1:待开始 2:进行中 3:已结束 4:已取消
      */
     @ExcelProperty(value = "会议状态 1:待开始 2:进行中 3:已结束 4:已取消")
@@ -89,6 +98,26 @@ public class OaMeetingVo implements Serializable {
      */
     @ExcelProperty(value = "备注")
     private String remark;
+
+    /**
+     * 参会人员ID列表
+     */
+    private List<Long> attendeeUserIds;
+
+    /**
+     * 参会人数
+     */
+    private Long attendeeCount;
+
+    /**
+     * 已回复人数
+     */
+    private Long repliedCount;
+
+    /**
+     * 待回复人数
+     */
+    private Long pendingCount;
 
 
 }

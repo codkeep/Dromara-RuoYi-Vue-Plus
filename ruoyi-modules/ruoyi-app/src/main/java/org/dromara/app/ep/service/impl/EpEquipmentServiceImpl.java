@@ -1,24 +1,30 @@
 package org.dromara.app.ep.service.impl;
 
-import org.dromara.common.core.utils.MapstructUtils;
-import org.dromara.common.core.utils.StringUtils;
-import org.dromara.common.mybatis.core.page.TableDataInfo;
-import org.dromara.common.mybatis.core.page.PageQuery;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Service;
+import org.dromara.app.ep.domain.EpEquipment;
 import org.dromara.app.ep.domain.bo.EpEquipmentBo;
 import org.dromara.app.ep.domain.vo.EpEquipmentVo;
-import org.dromara.app.ep.domain.EpEquipment;
 import org.dromara.app.ep.mapper.EpEquipmentMapper;
 import org.dromara.app.ep.service.IEpEquipmentService;
+import org.dromara.common.core.utils.MapstructUtils;
+import org.dromara.common.core.utils.StringUtils;
+import org.dromara.common.mybatis.core.page.PageQuery;
+import org.dromara.common.mybatis.core.page.TableDataInfo;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Service;
 
+import java.util.Collection;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Collection;
+import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * 资产主Service业务层处理
@@ -32,6 +38,7 @@ import java.util.Collection;
 public class EpEquipmentServiceImpl implements IEpEquipmentService {
 
     private final EpEquipmentMapper baseMapper;
+    private final JdbcTemplate jdbcTemplate;
 
     /**
      * 查询资产主
@@ -41,7 +48,9 @@ public class EpEquipmentServiceImpl implements IEpEquipmentService {
      */
     @Override
     public EpEquipmentVo queryById(Long id){
-        return baseMapper.selectVoById(id);
+        EpEquipmentVo vo = baseMapper.selectVoById(id);
+        enrichEquipment(vo == null ? Collections.emptyList() : List.of(vo));
+        return vo;
     }
 
     /**
@@ -55,6 +64,7 @@ public class EpEquipmentServiceImpl implements IEpEquipmentService {
     public TableDataInfo<EpEquipmentVo> queryPageList(EpEquipmentBo bo, PageQuery pageQuery) {
         LambdaQueryWrapper<EpEquipment> lqw = buildQueryWrapper(bo);
         Page<EpEquipmentVo> result = baseMapper.selectVoPage(pageQuery.build(), lqw);
+        enrichEquipment(result.getRecords());
         return TableDataInfo.build(result);
     }
 
@@ -67,7 +77,9 @@ public class EpEquipmentServiceImpl implements IEpEquipmentService {
     @Override
     public List<EpEquipmentVo> queryList(EpEquipmentBo bo) {
         LambdaQueryWrapper<EpEquipment> lqw = buildQueryWrapper(bo);
-        return baseMapper.selectVoList(lqw);
+        List<EpEquipmentVo> list = baseMapper.selectVoList(lqw);
+        enrichEquipment(list);
+        return list;
     }
 
     private LambdaQueryWrapper<EpEquipment> buildQueryWrapper(EpEquipmentBo bo) {
@@ -102,6 +114,9 @@ public class EpEquipmentServiceImpl implements IEpEquipmentService {
     public Boolean insertByBo(EpEquipmentBo bo) {
         EpEquipment add = MapstructUtils.convert(bo, EpEquipment.class);
         validEntityBeforeSave(add);
+        if (StringUtils.isBlank(add.getAssetCode())) {
+            add.setAssetCode(generateAssetCode());
+        }
         boolean flag = baseMapper.insert(add) > 0;
         if (flag) {
             bo.setId(add.getId());
@@ -142,5 +157,69 @@ public class EpEquipmentServiceImpl implements IEpEquipmentService {
             //TODO 做一些业务上的校验,判断是否需要校验
         }
         return baseMapper.deleteByIds(ids) > 0;
+    }
+
+    private void enrichEquipment(List<EpEquipmentVo> list) {
+        if (list == null || list.isEmpty()) {
+            return;
+        }
+        Set<Long> deptIds = list.stream().map(EpEquipmentVo::getCustodyDeptId).filter(Objects::nonNull).collect(Collectors.toSet());
+        Set<Long> userIds = list.stream()
+            .flatMap(item -> java.util.stream.Stream.of(item.getCustodianUserId(), item.getScrapOperatorUserId()))
+            .filter(Objects::nonNull)
+            .collect(Collectors.toSet());
+
+        Map<Long, String> deptNameMap = loadDeptNames(deptIds);
+        Map<Long, String> userNameMap = loadUserNames(userIds);
+        for (EpEquipmentVo item : list) {
+            item.setCustodyDeptName(deptNameMap.getOrDefault(item.getCustodyDeptId(), "-"));
+            item.setCustodianUserName(userNameMap.getOrDefault(item.getCustodianUserId(), "-"));
+            item.setScrapOperatorUserName(userNameMap.getOrDefault(item.getScrapOperatorUserId(), "-"));
+        }
+    }
+
+    private Map<Long, String> loadDeptNames(Set<Long> deptIds) {
+        if (deptIds == null || deptIds.isEmpty()) {
+            return Collections.emptyMap();
+        }
+        String placeholders = deptIds.stream().map(id -> "?").collect(Collectors.joining(","));
+        List<Map<String, Object>> rows = jdbcTemplate.queryForList(
+            "SELECT dept_id, dept_name FROM sys_dept WHERE dept_id IN (" + placeholders + ")",
+            deptIds.toArray()
+        );
+        Map<Long, String> result = new LinkedHashMap<>();
+        for (Map<String, Object> row : rows) {
+            Object id = row.get("dept_id");
+            if (id instanceof Number number) {
+                result.put(number.longValue(), String.valueOf(row.get("dept_name")));
+            }
+        }
+        return result;
+    }
+
+    private Map<Long, String> loadUserNames(Set<Long> userIds) {
+        if (userIds == null || userIds.isEmpty()) {
+            return Collections.emptyMap();
+        }
+        String placeholders = userIds.stream().map(id -> "?").collect(Collectors.joining(","));
+        List<Map<String, Object>> rows = jdbcTemplate.queryForList(
+            "SELECT user_id, nick_name, user_name FROM sys_user WHERE user_id IN (" + placeholders + ")",
+            userIds.toArray()
+        );
+        Map<Long, String> result = new LinkedHashMap<>();
+        for (Map<String, Object> row : rows) {
+            Object id = row.get("user_id");
+            if (id instanceof Number number) {
+                String name = row.get("nick_name") == null || StringUtils.isBlank(String.valueOf(row.get("nick_name")))
+                    ? String.valueOf(row.get("user_name"))
+                    : String.valueOf(row.get("nick_name"));
+                result.put(number.longValue(), name);
+            }
+        }
+        return result;
+    }
+
+    private String generateAssetCode() {
+        return java.util.UUID.randomUUID().toString().replace("-", "");
     }
 }

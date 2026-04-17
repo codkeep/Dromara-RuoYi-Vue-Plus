@@ -80,6 +80,31 @@ export default {
       downloadLoadingInstance.close();
     }
   },
+  async get(url: string, name?: string) {
+    const targetUrl = url.startsWith('http') ? url : baseURL + url;
+    downloadLoadingInstance = ElLoading.service({ text: '正在下载数据，请稍候', background: 'rgba(0, 0, 0, 0.7)' });
+    try {
+      const res = await axios({
+        method: 'get',
+        url: targetUrl,
+        responseType: 'blob',
+        headers: globalHeaders()
+      });
+      const isBlob = blobValidate(res.data);
+      if (isBlob) {
+        const blob = new Blob([res.data], { type: 'application/octet-stream' });
+        const fileName = decodeURIComponent((res.headers['download-filename'] as string) || encodeURIComponent(name || 'download'));
+        FileSaver.saveAs(blob, fileName);
+      } else {
+        this.printErrMsg(res.data);
+      }
+      downloadLoadingInstance.close();
+    } catch (r) {
+      console.error(r);
+      ElMessage.error('下载文件出现错误，请联系管理员！');
+      downloadLoadingInstance.close();
+    }
+  },
   async printErrMsg(data: any) {
     const resText = await data.text();
     const rspObj = JSON.parse(resText);

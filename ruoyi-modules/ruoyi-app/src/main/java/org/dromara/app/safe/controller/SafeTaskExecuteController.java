@@ -18,6 +18,7 @@ import org.dromara.common.core.validate.EditGroup;
 import org.dromara.common.log.enums.BusinessType;
 import org.dromara.common.excel.utils.ExcelUtil;
 import org.dromara.app.safe.domain.vo.SafeTaskExecuteVo;
+import org.dromara.app.safe.domain.vo.SafeTaskExecuteHistoryVo;
 import org.dromara.app.safe.domain.bo.SafeTaskExecuteBo;
 import org.dromara.app.safe.service.ISafeTaskExecuteService;
 import org.dromara.common.mybatis.core.page.TableDataInfo;
@@ -43,6 +44,15 @@ public class SafeTaskExecuteController extends BaseController {
     @GetMapping("/list")
     public TableDataInfo<SafeTaskExecuteVo> list(SafeTaskExecuteBo bo, PageQuery pageQuery) {
         return safeTaskExecuteService.queryPageList(bo, pageQuery);
+    }
+
+    /**
+     * 查询安全任务执行记录历史列表
+     */
+    @SaCheckPermission("safe:taskExecute:list")
+    @GetMapping("/history/list")
+    public TableDataInfo<SafeTaskExecuteHistoryVo> historyList(SafeTaskExecuteBo bo, PageQuery pageQuery) {
+        return safeTaskExecuteService.queryHistoryPageList(bo, pageQuery);
     }
 
     /**

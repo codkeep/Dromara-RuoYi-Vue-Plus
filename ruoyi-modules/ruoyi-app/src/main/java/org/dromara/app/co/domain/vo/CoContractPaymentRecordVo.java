@@ -78,6 +78,12 @@ public class CoContractPaymentRecordVo implements Serializable {
     private String voucherNo;
 
     /**
+     * 收/付款说明
+     */
+    @ExcelProperty(value = "收/付款说明")
+    private String recordDesc;
+
+    /**
      * 备注
      */
     @ExcelProperty(value = "备注")

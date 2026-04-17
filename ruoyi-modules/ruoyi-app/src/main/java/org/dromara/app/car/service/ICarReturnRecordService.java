@@ -1,5 +1,6 @@
 package org.dromara.app.car.service;
 
+import jakarta.servlet.http.HttpServletResponse;
 import org.dromara.app.car.domain.vo.CarReturnRecordVo;
 import org.dromara.app.car.domain.bo.CarReturnRecordBo;
 import org.dromara.common.mybatis.core.page.TableDataInfo;
@@ -56,6 +57,14 @@ public interface ICarReturnRecordService {
      * @return 是否修改成功
      */
     Boolean updateByBo(CarReturnRecordBo bo);
+
+    /**
+     * 打印还车记录
+     *
+     * @param id       主键
+     * @param response 响应
+     */
+    void downloadPrintFile(Long id, HttpServletResponse response) throws Exception;
 
     /**
      * 校验并批量删除还车登记信息

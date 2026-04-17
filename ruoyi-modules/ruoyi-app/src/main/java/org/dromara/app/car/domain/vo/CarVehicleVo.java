@@ -91,6 +91,11 @@ public class CarVehicleVo implements Serializable {
     private Long useDeptId;
 
     /**
+     * 使用部门名称
+     */
+    private String useDeptName;
+
+    /**
      * 当前里程
      */
     @ExcelProperty(value = "当前里程")
@@ -137,6 +142,16 @@ public class CarVehicleVo implements Serializable {
      */
     @ExcelProperty(value = "备注")
     private String remark;
+
+    /**
+     * 创建时间
+     */
+    private Date createTime;
+
+    /**
+     * 更新时间
+     */
+    private Date updateTime;
 
 
 }

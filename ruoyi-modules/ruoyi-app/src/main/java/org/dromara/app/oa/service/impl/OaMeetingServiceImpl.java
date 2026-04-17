@@ -10,15 +10,22 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.dromara.app.oa.domain.OaMeetingAttendee;
 import org.dromara.app.oa.domain.bo.OaMeetingBo;
 import org.dromara.app.oa.domain.vo.OaMeetingVo;
 import org.dromara.app.oa.domain.OaMeeting;
+import org.dromara.app.oa.mapper.OaMeetingAttendeeMapper;
 import org.dromara.app.oa.mapper.OaMeetingMapper;
 import org.dromara.app.oa.service.IOaMeetingService;
+import org.dromara.common.core.exception.ServiceException;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Collection;
+import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * 会议预约Service业务层处理
@@ -32,6 +39,7 @@ import java.util.Collection;
 public class OaMeetingServiceImpl implements IOaMeetingService {
 
     private final OaMeetingMapper baseMapper;
+    private final OaMeetingAttendeeMapper oaMeetingAttendeeMapper;
 
     /**
      * 查询会议预约
@@ -41,7 +49,11 @@ public class OaMeetingServiceImpl implements IOaMeetingService {
      */
     @Override
     public OaMeetingVo queryById(Long id){
-        return baseMapper.selectVoById(id);
+        OaMeetingVo vo = baseMapper.selectVoById(id);
+        if (vo != null) {
+            enrichMeetings(List.of(vo));
+        }
+        return vo;
     }
 
     /**
@@ -55,6 +67,7 @@ public class OaMeetingServiceImpl implements IOaMeetingService {
     public TableDataInfo<OaMeetingVo> queryPageList(OaMeetingBo bo, PageQuery pageQuery) {
         LambdaQueryWrapper<OaMeeting> lqw = buildQueryWrapper(bo);
         Page<OaMeetingVo> result = baseMapper.selectVoPage(pageQuery.build(), lqw);
+        enrichMeetings(result.getRecords());
         return TableDataInfo.build(result);
     }
 
@@ -67,7 +80,9 @@ public class OaMeetingServiceImpl implements IOaMeetingService {
     @Override
     public List<OaMeetingVo> queryList(OaMeetingBo bo) {
         LambdaQueryWrapper<OaMeeting> lqw = buildQueryWrapper(bo);
-        return baseMapper.selectVoList(lqw);
+        List<OaMeetingVo> list = baseMapper.selectVoList(lqw);
+        enrichMeetings(list);
+        return list;
     }
 
     private LambdaQueryWrapper<OaMeeting> buildQueryWrapper(OaMeetingBo bo) {
@@ -98,6 +113,7 @@ public class OaMeetingServiceImpl implements IOaMeetingService {
         boolean flag = baseMapper.insert(add) > 0;
         if (flag) {
             bo.setId(add.getId());
+            syncAttendees(add.getId(), bo.getAttendeeUserIds());
         }
         return flag;
     }
@@ -112,14 +128,30 @@ public class OaMeetingServiceImpl implements IOaMeetingService {
     public Boolean updateByBo(OaMeetingBo bo) {
         OaMeeting update = MapstructUtils.convert(bo, OaMeeting.class);
         validEntityBeforeSave(update);
-        return baseMapper.updateById(update) > 0;
+        boolean updated = baseMapper.updateById(update) > 0;
+        if (updated) {
+            syncAttendees(bo.getId(), bo.getAttendeeUserIds());
+        }
+        return updated;
     }
 
     /**
      * 保存前的数据校验
      */
     private void validEntityBeforeSave(OaMeeting entity){
-        //TODO 做一些数据校验,如唯一约束
+        entity.setMeetingSubject(StringUtils.trim(entity.getMeetingSubject()));
+        entity.setMeetingIntro(StringUtils.trim(entity.getMeetingIntro()));
+        entity.setMeetingLocation(StringUtils.trim(entity.getMeetingLocation()));
+        entity.setRemark(StringUtils.trim(entity.getRemark()));
+        if (entity.getOrganizerUserId() == null) {
+            throw new ServiceException("会议组织者不能为空");
+        }
+        if (entity.getMeetingStartTime() == null) {
+            throw new ServiceException("会议时间不能为空");
+        }
+        if (entity.getEstimatedDurationMinutes() == null || entity.getEstimatedDurationMinutes() <= 0) {
+            throw new ServiceException("预计时长必须大于0分钟");
+        }
     }
 
     /**
@@ -134,6 +166,57 @@ public class OaMeetingServiceImpl implements IOaMeetingService {
         if(isValid){
             //TODO 做一些业务上的校验,判断是否需要校验
         }
+        clearAttendees(ids);
         return baseMapper.deleteByIds(ids) > 0;
+    }
+
+    private void enrichMeetings(List<OaMeetingVo> list) {
+        if (list == null || list.isEmpty()) {
+            return;
+        }
+        Set<Long> meetingIds = list.stream().map(OaMeetingVo::getId).filter(Objects::nonNull).collect(Collectors.toSet());
+        if (meetingIds.isEmpty()) {
+            return;
+        }
+        List<OaMeetingAttendee> attendees = oaMeetingAttendeeMapper.selectList(
+            Wrappers.<OaMeetingAttendee>lambdaQuery().in(OaMeetingAttendee::getMeetingId, meetingIds)
+        );
+        Map<Long, List<OaMeetingAttendee>> attendeeMap = attendees.stream()
+            .collect(Collectors.groupingBy(OaMeetingAttendee::getMeetingId));
+        for (OaMeetingVo meeting : list) {
+            List<OaMeetingAttendee> rows = attendeeMap.getOrDefault(meeting.getId(), Collections.emptyList());
+            meeting.setAttendeeUserIds(rows.stream().map(OaMeetingAttendee::getUserId).filter(Objects::nonNull).collect(Collectors.toList()));
+            meeting.setAttendeeCount((long) rows.size());
+            meeting.setPendingCount(rows.stream().filter(item -> Objects.equals(item.getReplyStatus(), 1L) || item.getReplyStatus() == null).count());
+            meeting.setRepliedCount(rows.stream().filter(item -> !Objects.equals(item.getReplyStatus(), 1L) && item.getReplyStatus() != null).count());
+        }
+    }
+
+    private void syncAttendees(Long meetingId, List<Long> attendeeUserIds) {
+        if (meetingId == null) {
+            return;
+        }
+        oaMeetingAttendeeMapper.delete(Wrappers.<OaMeetingAttendee>lambdaQuery().eq(OaMeetingAttendee::getMeetingId, meetingId));
+        if (attendeeUserIds == null || attendeeUserIds.isEmpty()) {
+            return;
+        }
+        List<Long> distinctUserIds = attendeeUserIds.stream()
+            .filter(Objects::nonNull)
+            .distinct()
+            .collect(Collectors.toList());
+        for (Long userId : distinctUserIds) {
+            OaMeetingAttendee attendee = new OaMeetingAttendee();
+            attendee.setMeetingId(meetingId);
+            attendee.setUserId(userId);
+            attendee.setReplyStatus(1L);
+            oaMeetingAttendeeMapper.insert(attendee);
+        }
+    }
+
+    private void clearAttendees(Collection<Long> meetingIds) {
+        if (meetingIds == null || meetingIds.isEmpty()) {
+            return;
+        }
+        oaMeetingAttendeeMapper.delete(Wrappers.<OaMeetingAttendee>lambdaQuery().in(OaMeetingAttendee::getMeetingId, meetingIds));
     }
 }

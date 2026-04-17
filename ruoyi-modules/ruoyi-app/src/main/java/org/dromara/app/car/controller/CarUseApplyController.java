@@ -69,6 +69,17 @@ public class CarUseApplyController extends BaseController {
     }
 
     /**
+     * 下载派车单
+     */
+    @SaCheckPermission("car:useApply:query")
+    @GetMapping("/dispatchSheet/{id}")
+    public void downloadDispatchSheet(@NotNull(message = "主键不能为空")
+                                      @PathVariable Long id,
+                                      HttpServletResponse response) throws Exception {
+        carUseApplyService.downloadDispatchSheet(id, response);
+    }
+
+    /**
      * 新增出车申请
      */
     @SaCheckPermission("car:useApply:add")

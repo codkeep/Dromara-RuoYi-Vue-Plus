@@ -54,11 +54,23 @@ public class CarReturnRecordVo implements Serializable {
     @ExcelProperty(value = "车辆ID")
     private Long vehicleId;
 
+    private String plateNo;
+
+    private String brandModel;
+
+    private Long vehicleTypeId;
+
     /**
      * 驾驶员ID
      */
     @ExcelProperty(value = "驾驶员ID")
     private Long driverUserId;
+
+    private String driverName;
+
+    private String driverPhone;
+
+    private String driverDeptName;
 
     /**
      * 实际还车时间
@@ -126,6 +138,13 @@ public class CarReturnRecordVo implements Serializable {
     @ExcelProperty(value = "还车人ID")
     private Long returnUserId;
 
+    private String returnUserName;
+
+    /**
+     * 附件文件ID串
+     */
+    private String attachmentFileIds;
+
     /**
      * 损坏描述
      */
@@ -137,6 +156,8 @@ public class CarReturnRecordVo implements Serializable {
      */
     @ExcelProperty(value = "备注")
     private String remark;
+
+    private Date createTime;
 
 
 }

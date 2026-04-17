@@ -1,6 +1,7 @@
 <template>
   <div class="p-2">
-    <transition :enter-active-class="proxy?.animate.searchAnimate.enter" :leave-active-class="proxy?.animate.searchAnimate.leave">
+    <transition :enter-active-class="proxy?.animate.searchAnimate.enter"
+      :leave-active-class="proxy?.animate.searchAnimate.leave">
       <div v-show="showSearch" class="mb-[10px]">
         <el-card shadow="hover">
           <el-form ref="queryFormRef" :model="queryParams" :inline="true">
@@ -9,23 +10,19 @@
             </el-form-item>
             <el-form-item label="合同类别" prop="contractTypeId">
               <el-select v-model="queryParams.contractTypeId" placeholder="请选择合同类别" clearable class="!w-[200px]">
-                <el-option v-for="item in contractTypeOptions" :key="item.value" :label="item.label" :value="item.value" />
+                <el-option v-for="item in contractTypeOptions" :key="item.value" :label="item.label"
+                  :value="item.value" />
               </el-select>
             </el-form-item>
             <el-form-item label="合同状态" prop="contractStatus">
               <el-select v-model="queryParams.contractStatus" placeholder="请选择合同状态" clearable class="!w-[180px]">
-                <el-option v-for="item in contractStatusOptions" :key="item.value" :label="item.label" :value="item.value" />
+                <el-option v-for="item in contractStatusOptions" :key="item.value" :label="item.label"
+                  :value="item.value" />
               </el-select>
             </el-form-item>
             <el-form-item label="签订日期">
-              <el-date-picker
-                v-model="signDateRange"
-                type="daterange"
-                value-format="YYYY-MM-DD HH:mm:ss"
-                range-separator="至"
-                start-placeholder="开始日期"
-                end-placeholder="结束日期"
-              />
+              <el-date-picker v-model="signDateRange" type="daterange" value-format="YYYY-MM-DD HH:mm:ss"
+                range-separator="至" start-placeholder="开始日期" end-placeholder="结束日期" />
             </el-form-item>
             <el-form-item>
               <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
@@ -48,7 +45,8 @@
             <el-button type="primary" icon="Plus" @click="handleAdd" v-hasPermi="['co:contract:add']">
               {{ activeTab === '1' ? '新增合同' : '新增合同' }}
             </el-button>
-            <el-button type="warning" icon="Download" @click="handleExport" v-hasPermi="['co:contract:export']">导出合同</el-button>
+            <el-button type="warning" icon="Download" @click="handleExport"
+              v-hasPermi="['co:contract:export']">导出合同</el-button>
             <right-toolbar v-model:showSearch="showSearch" @queryTable="loadPageData" />
           </div>
         </div>
@@ -72,9 +70,11 @@
 
       <el-table v-loading="loading" border :data="contractList">
         <el-table-column label="合同编号" align="center" prop="contractCode" min-width="140" />
-        <el-table-column v-if="activeTab === '1'" label="合同名称" align="center" prop="contractName" min-width="210" show-overflow-tooltip />
+        <el-table-column v-if="activeTab === '1'" label="合同名称" align="center" prop="contractName" min-width="210"
+          show-overflow-tooltip />
         <el-table-column v-else label="合同名称" align="center" prop="contractName" min-width="180" show-overflow-tooltip />
-        <el-table-column v-if="activeTab === '1'" label="业主单位" align="center" prop="ownerPartyName" min-width="180" show-overflow-tooltip />
+        <el-table-column v-if="activeTab === '1'" label="业主单位" align="center" prop="ownerPartyName" min-width="180"
+          show-overflow-tooltip />
         <el-table-column v-else label="实施单位" align="center" prop="partyBName" min-width="180" show-overflow-tooltip />
         <el-table-column label="合同类别" align="center" min-width="120">
           <template #default="{ row }">
@@ -98,7 +98,8 @@
         </el-table-column>
         <el-table-column label="状态" align="center" width="90">
           <template #default="{ row }">
-            <el-tag :type="getStatusTagType(row.contractStatus)">{{ row.contractStatusName || getStatusLabel(row.contractStatus) }}</el-tag>
+            <el-tag :type="getStatusTagType(row.contractStatus)">{{ row.contractStatusName ||
+              getStatusLabel(row.contractStatus) }}</el-tag>
           </template>
         </el-table-column>
         <el-table-column v-if="activeTab === '1'" label="收款金额（元）" align="center" min-width="130">
@@ -140,13 +141,8 @@
         </el-table-column>
       </el-table>
 
-      <pagination
-        v-show="total > 0"
-        :total="total"
-        v-model:page="queryParams.pageNum"
-        v-model:limit="queryParams.pageSize"
-        @pagination="loadPageData"
-      />
+      <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
+        v-model:limit="queryParams.pageSize" @pagination="loadPageData" />
     </el-card>
 
     <el-dialog :title="dialog.title" v-model="dialog.visible" width="1120px" append-to-body destroy-on-close>
@@ -234,9 +230,11 @@
               <span class="detail-card__title">收付款记录</span>
               <div class="flex items-center gap-2">
                 <el-tag :type="isCompanyContract(form) ? 'success' : 'warning'">
-                  {{ isCompanyContract(form) ? `应收款：${formatMoney(form.receivableAmount)}` : `应付款：${formatMoney(form.payableAmount)}` }}
+                  {{ isCompanyContract(form) ? `应收款：${formatMoney(form.receivableAmount)}` :
+                    `应付款：${formatMoney(form.payableAmount)}` }}
                 </el-tag>
-                <el-button type="primary" @click="openPaymentDialog(form)">{{ isCompanyContract(form) ? '收款管理' : '付款管理' }}</el-button>
+                <el-button type="primary" @click="openPaymentDialog(form)">{{ isCompanyContract(form) ? '收款管理' : '付款管理'
+                  }}</el-button>
               </div>
             </div>
             <div class="detail-card__body">
@@ -272,10 +270,17 @@
           <div class="detail-card">
             <div class="detail-card__header">
               <span class="detail-card__title">合同附件</span>
-              <el-button v-if="attachmentList.length" type="primary" plain @click="previewAllAttachments">预览附件</el-button>
+              <el-button v-if="attachmentList.length" type="primary" plain
+                @click="previewAllAttachments">预览附件</el-button>
             </div>
             <div class="detail-card__body">
-              <file-upload v-model="form.attachmentOssIds" :disabled="true" />
+              <SysFileUpload
+                v-model="form.attachmentOssIds"
+                :business-id="form.id"
+                :position="1"
+                :disabled="true"
+                business-type="co_contract"
+              />
             </div>
           </div>
         </div>
@@ -297,18 +302,9 @@
             </el-col>
             <el-col :span="12">
               <el-form-item label="相关项目" prop="projectId">
-                <el-select
-                  v-model="form.projectId"
-                  filterable
-                  remote
-                  reserve-keyword
-                  clearable
-                  class="w-full"
-                  placeholder="请选择相关项目"
-                  :remote-method="remoteProjectSearch"
-                  :loading="projectLoading"
-                  @change="handleProjectChange"
-                >
+                <el-select v-model="form.projectId" filterable remote reserve-keyword clearable class="w-full"
+                  placeholder="请选择相关项目" :remote-method="remoteProjectSearch" :loading="projectLoading"
+                  @change="handleProjectChange">
                   <el-option v-for="item in projectOptions" :key="item.value" :label="item.label" :value="item.value" />
                 </el-select>
               </el-form-item>
@@ -316,81 +312,71 @@
             <el-col :span="12">
               <el-form-item label="合同类别" prop="contractTypeId">
                 <el-select v-model="form.contractTypeId" placeholder="请选择合同类别" clearable class="w-full">
-                  <el-option v-for="item in contractTypeOptions" :key="item.value" :label="item.label" :value="item.value" />
+                  <el-option v-for="item in contractTypeOptions" :key="item.value" :label="item.label"
+                    :value="item.value" />
                 </el-select>
               </el-form-item>
             </el-col>
             <el-col :span="12">
               <el-form-item label="合同总额(元)" prop="contractAmount">
-                <el-input-number v-model="form.contractAmount" :min="0" :precision="2" class="w-full" />
+                <el-input-number style="width: 100%;" v-model="form.contractAmount" :min="0" :precision="2"
+                  class="w-full">
+                  <template #suffix>
+                    <span>元</span>
+                  </template>
+                </el-input-number>
               </el-form-item>
             </el-col>
             <el-col :span="12">
               <el-form-item label="履约保证金(元)" prop="performanceBondAmount">
-                <el-input-number v-model="form.performanceBondAmount" :min="0" :precision="2" class="w-full" />
+                <el-input-number style="width: 100%;" v-model="form.performanceBondAmount" :min="0" :precision="2"
+                  class="w-full">
+                  <template #suffix>
+                    <span>元</span>
+                  </template>
+                </el-input-number>
               </el-form-item>
             </el-col>
             <el-col :span="12">
               <el-form-item label="业主单位" prop="ownerPartyId">
-                <el-select
-                  v-model="form.ownerPartyId"
-                  filterable
-                  remote
-                  reserve-keyword
-                  clearable
-                  class="w-full"
-                  placeholder="请选择相关方"
-                  :remote-method="remoteRelatedPartySearch"
-                  :loading="relatedPartyLoading"
-                  @change="(value) => handlePartyChange('ownerPartyName', value)"
-                >
-                  <el-option v-for="item in relatedPartyOptions" :key="item.value" :label="item.label" :value="item.value" />
+                <el-select v-model="form.ownerPartyId" filterable remote reserve-keyword clearable class="w-full"
+                  placeholder="请选择相关方" :remote-method="remoteRelatedPartySearch" :loading="relatedPartyLoading"
+                  @change="(value) => handlePartyChange('ownerPartyName', value)">
+                  <el-option v-for="item in relatedPartyOptions" :key="item.value" :label="item.label"
+                    :value="item.value" />
                 </el-select>
               </el-form-item>
             </el-col>
             <el-col :span="12">
               <el-form-item :label="contactPersonLabel" prop="ownerContactPerson">
-                <el-input v-model="form.ownerContactPerson" :placeholder="`请输入${contactPersonLabel}`" maxlength="50" show-word-limit />
+                <el-input v-model="form.ownerContactPerson" :placeholder="`请输入${contactPersonLabel}`" maxlength="50"
+                  show-word-limit />
               </el-form-item>
             </el-col>
             <el-col :span="12">
               <el-form-item :label="contactPhoneLabel" prop="ownerContactPhone">
-                <el-input v-model="form.ownerContactPhone" :placeholder="`请输入${contactPhoneLabel}`" maxlength="30" show-word-limit />
+                <el-input v-model="form.ownerContactPhone" :placeholder="`请输入${contactPhoneLabel}`" maxlength="30"
+                  show-word-limit />
               </el-form-item>
             </el-col>
             <el-col :span="12">
               <el-form-item :label="partyBLabel" prop="partyBId">
-                <el-select
-                  v-model="form.partyBId"
-                  filterable
-                  remote
-                  reserve-keyword
-                  clearable
-                  class="w-full"
-                  placeholder="请选择相关方"
-                  :remote-method="remoteRelatedPartySearch"
-                  :loading="relatedPartyLoading"
-                  @change="(value) => handlePartyChange('partyBName', value)"
-                >
-                  <el-option v-for="item in relatedPartyOptions" :key="item.value" :label="item.label" :value="item.value" />
+                <el-select v-model="form.partyBId" filterable remote reserve-keyword clearable class="w-full"
+                  placeholder="请选择相关方" :remote-method="remoteRelatedPartySearch" :loading="relatedPartyLoading"
+                  @change="(value) => handlePartyChange('partyBName', value)">
+                  <el-option v-for="item in relatedPartyOptions" :key="item.value" :label="item.label"
+                    :value="item.value" />
                 </el-select>
               </el-form-item>
             </el-col>
             <el-col v-if="isCompanyContract(form)" :span="12">
               <el-form-item label="项目资质单位" prop="qualificationPartyId">
-                <el-select
-                  v-model="form.qualificationPartyId"
-                  filterable
-                  remote
-                  reserve-keyword
-                  clearable
-                  class="w-full"
-                  placeholder="请选择相关方"
-                  :remote-method="remoteRelatedPartySearch"
+                <el-select v-model="form.qualificationPartyId" filterable remote reserve-keyword clearable
+                  class="w-full" placeholder="请选择相关方" :remote-method="remoteRelatedPartySearch"
                   :loading="relatedPartyLoading"
-                  @change="(value) => handlePartyChange('qualificationPartyName', value)"
-                >
-                  <el-option v-for="item in relatedPartyOptions" :key="item.value" :label="item.label" :value="item.value" />
+                  @change="(value) => handlePartyChange('qualificationPartyName', value)">
+                  <el-option v-for="item in relatedPartyOptions" :key="item.value" :label="item.label"
+                    :value="item.value" />
                 </el-select>
               </el-form-item>
             </el-col>
@@ -405,29 +391,40 @@
             </el-col>
             <el-col :span="12">
               <el-form-item label="签订日期" prop="signDate">
-                <el-date-picker v-model="form.signDate" type="date" value-format="YYYY-MM-DD HH:mm:ss" placeholder="请选择签订日期" class="w-full" />
+                <el-date-picker style="width: 100%;" v-model="form.signDate" type="date"
+                  value-format="YYYY-MM-DD HH:mm:ss" placeholder="请选择签订日期" class="w-full" />
               </el-form-item>
             </el-col>
             <el-col :span="12">
               <el-form-item label="合同状态" prop="contractStatus">
                 <el-select v-model="form.contractStatus" placeholder="请选择合同状态" class="w-full">
-                  <el-option v-for="item in contractStatusOptions" :key="item.value" :label="item.label" :value="item.value" />
+                  <el-option v-for="item in contractStatusOptions" :key="item.value" :label="item.label"
+                    :value="item.value" />
                 </el-select>
               </el-form-item>
             </el-col>
             <el-col :span="12">
               <el-form-item label="尾款金额(元)" prop="tailAmount">
-                <el-input-number v-model="form.tailAmount" :min="0" :precision="2" class="w-full" />
+                <el-input-number style="width: 100%;" v-model="form.tailAmount" :min="0" :precision="2" class="w-full">
+                  <template #suffix>
+                    <span>元</span>
+                  </template>
+                </el-input-number>
               </el-form-item>
             </el-col>
             <el-col :span="12">
               <el-form-item label="尾款比例(%)" prop="tailRatio">
-                <el-input-number v-model="form.tailRatio" :min="0" :precision="2" class="w-full" />
+                <el-input-number style="width: 100%;" v-model="form.tailRatio" :min="0" :precision="2" class="w-full">
+                  <template #suffix>
+                    <span>%</span>
+                  </template>
+                </el-input-number>
               </el-form-item>
             </el-col>
             <el-col :span="24">
               <el-form-item label="备注" prop="remark">
-                <el-input v-model="form.remark" type="textarea" :rows="4" placeholder="请输入备注" maxlength="1000" show-word-limit />
+                <el-input v-model="form.remark" type="textarea" :rows="4" placeholder="请输入备注" maxlength="1000"
+                  show-word-limit />
               </el-form-item>
             </el-col>
           </el-row>
@@ -436,11 +433,14 @@
         <div class="form-section">
           <div class="form-section__title">合同附件</div>
           <el-form-item label="附件上传" prop="attachmentOssIds">
-            <file-upload
+            <SysFileUpload
               v-model="form.attachmentOssIds"
               :limit="5"
               :file-size="100"
               :file-type="['pdf', 'doc', 'docx', 'xls', 'xlsx', 'jpg', 'jpeg', 'png']"
+              :business-id="form.id"
+              :position="1"
+              business-type="co_contract"
             />
           </el-form-item>
         </div>
@@ -454,7 +454,8 @@
       </template>
     </el-dialog>
 
-    <el-dialog :title="paymentDialog.title" v-model="paymentDialog.visible" width="1020px" append-to-body destroy-on-close>
+    <el-dialog :title="paymentDialog.title" v-model="paymentDialog.visible" width="1020px" append-to-body
+      destroy-on-close>
       <div v-if="paymentDialog.contract" class="payment-summary">
         <div class="payment-summary__row">
           <span>合同名称：{{ displayValue(paymentDialog.contract.contractName) }}</span>
@@ -495,13 +496,14 @@
                 <span>{{ formatMoney(row.actualAmount) }}</span>
               </template>
             </el-table-column>
-            <el-table-column label="付款方式" align="center" min-width="120">
+            <el-table-column :label="paymentMethodFieldLabel" align="center" min-width="120">
               <template #default="{ row }">
                 <span>{{ getPaymentMethodLabel(row) }}</span>
               </template>
             </el-table-column>
             <el-table-column label="凭证号" align="center" prop="voucherNo" min-width="120" />
-            <el-table-column label="备注" align="center" prop="remark" min-width="120" show-overflow-tooltip />
+            <el-table-column :label="recordDescFieldLabel" align="center" prop="recordDesc" min-width="180" show-overflow-tooltip />
+            <el-table-column label="备注" align="center" prop="remark" min-width="160" show-overflow-tooltip />
             <el-table-column label="操作人" align="center" prop="operatorName" width="100" />
             <el-table-column label="操作时间" align="center" width="160">
               <template #default="{ row }">
@@ -542,7 +544,8 @@
             </div>
             <div class="guarantee-item">
               <span class="guarantee-item__label">质量质保金</span>
-              <span class="guarantee-item__value text-warning">{{ formatMoney(paymentDialog.contract.qualityBondAmount) }}</span>
+              <span class="guarantee-item__value text-warning">{{ formatMoney(paymentDialog.contract.qualityBondAmount)
+                }}</span>
             </div>
             <div class="guarantee-item">
               <span class="guarantee-item__label">履约保证金</span>
@@ -553,48 +556,55 @@
       </div>
     </el-dialog>
 
-    <el-dialog :title="recordDialog.title" v-model="recordDialog.visible" width="720px" append-to-body destroy-on-close>
-      <el-form ref="paymentFormRef" :model="paymentForm" :rules="paymentRules" label-width="110px">
-        <el-row :gutter="20">
-          <el-col :span="12">
-            <el-form-item label="类型" prop="recordType">
-              <el-tag :type="paymentForm.recordType === 1 ? 'success' : 'warning'">{{ paymentForm.recordType === 1 ? '收款' : '付款' }}</el-tag>
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="实际日期" prop="actualDate">
-              <el-date-picker
-                v-model="paymentForm.actualDate"
-                type="date"
-                value-format="YYYY-MM-DD HH:mm:ss"
-                placeholder="请选择实际日期"
-                class="w-full"
-              />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="实际金额(元)" prop="actualAmount">
-              <el-input-number v-model="paymentForm.actualAmount" :min="0" :precision="2" class="w-full" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="收款方式" prop="paymentMethodId">
-              <el-select v-model="paymentForm.paymentMethodId" placeholder="请选择收付款方式" class="w-full">
-                <el-option v-for="item in paymentMethodOptions" :key="item.value" :label="item.label" :value="item.value" />
-              </el-select>
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="凭证号" prop="voucherNo">
-              <el-input v-model="paymentForm.voucherNo" placeholder="请输入凭证号" maxlength="100" show-word-limit />
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item label="备注" prop="remark">
-              <el-input v-model="paymentForm.remark" type="textarea" :rows="4" placeholder="请输入备注" maxlength="1000" show-word-limit />
-            </el-form-item>
-          </el-col>
-        </el-row>
+    <el-dialog :title="recordDialog.title" v-model="recordDialog.visible" width="640px" append-to-body destroy-on-close>
+      <div v-if="paymentDialog.contract" class="record-contract-card">
+        <div class="record-contract-card__title">合同信息</div>
+        <table class="record-contract-table">
+          <tbody>
+            <tr>
+              <th>合同名称</th>
+              <td>{{ displayValue(paymentDialog.contract.contractName) }}</td>
+              <th>合同类型</th>
+              <td>{{ displayValue(getContractTypeLabel(paymentDialog.contract)) }}</td>
+            </tr>
+            <tr>
+              <th>合同编号</th>
+              <td>{{ displayValue(paymentDialog.contract.contractCode) }}</td>
+              <th>合同金额</th>
+              <td>{{ formatMoney(paymentDialog.contract.contractAmount) }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <el-form ref="paymentFormRef" :model="paymentForm" :rules="paymentRules" label-width="102px" class="mt-4">
+        <el-form-item label="类型" prop="recordType">
+          <el-tag :type="paymentForm.recordType === 1 ? 'success' : 'warning'">{{ paymentForm.recordType === 1 ? '收款' : '付款' }}</el-tag>
+        </el-form-item>
+        <el-form-item :label="dateFieldLabel" prop="actualDate">
+          <el-date-picker v-model="paymentForm.actualDate" type="date" value-format="YYYY-MM-DD HH:mm:ss"
+            :placeholder="`请选择${dateFieldLabel}`" class="w-full" />
+        </el-form-item>
+        <el-form-item :label="amountFieldLabel" prop="actualAmount">
+          <el-input-number v-model="paymentForm.actualAmount" :min="0" :precision="2" style="width: 150px;" />
+        </el-form-item>
+        <el-form-item :label="paymentMethodFieldLabel" prop="paymentMethodId">
+          <el-select v-model="paymentForm.paymentMethodId" :placeholder="`请选择${paymentMethodFieldLabel}`" class="w-full">
+            <el-option v-for="item in paymentMethodOptions" :key="item.value" :label="item.label"
+              :value="item.value" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="凭证号" prop="voucherNo">
+          <el-input v-model="paymentForm.voucherNo" placeholder="请输入凭证号" maxlength="100" show-word-limit />
+        </el-form-item>
+        <el-form-item :label="recordDescFieldLabel" prop="recordDesc">
+          <el-input v-model="paymentForm.recordDesc" type="textarea" :rows="4" :placeholder="`请输入${recordDescFieldLabel}`"
+            maxlength="1000" show-word-limit />
+        </el-form-item>
+        <el-form-item label="备注" prop="remark">
+          <el-input v-model="paymentForm.remark" type="textarea" :rows="3" placeholder="请输入备注" maxlength="1000"
+            show-word-limit />
+        </el-form-item>
       </el-form>
 
       <template #footer>
@@ -605,7 +615,8 @@
       </template>
     </el-dialog>
 
-    <UserSelect ref="userSelectRef" :multiple="false" :data="form.projectManagerId" @confirm-call-back="handleProjectManagerSelect" />
+    <UserSelect ref="userSelectRef" :multiple="false" :data="form.projectManagerId"
+      @confirm-call-back="handleProjectManagerSelect" />
   </div>
 </template>
 
@@ -620,7 +631,8 @@ import {
 } from '@/api/app/co/contractPaymentRecord';
 import { listRelatedParty } from '@/api/app/co/relatedParty';
 import { listProject } from '@/api/app/pj/project';
-import { listByIds } from '@/api/system/oss';
+import { listFile } from '@/api/system/file';
+import SysFileUpload from '@/components/SysFileUpload/index.vue';
 
 const { proxy } = getCurrentInstance();
 const { co_contract_type, co_contract_status, co_contract_payment_method } = toRefs<any>(
@@ -738,6 +750,7 @@ const initPaymentFormData = {
   actualAmount: 0,
   paymentMethodId: undefined,
   voucherNo: '',
+  recordDesc: '',
   remark: ''
 };
 
@@ -756,11 +769,16 @@ const rules = {
 const paymentRules = {
   actualDate: [{ required: true, message: '请选择实际日期', trigger: 'change' }],
   actualAmount: [{ required: true, message: '请输入实际金额', trigger: 'change' }],
-  paymentMethodId: [{ required: true, message: '请选择收付款方式', trigger: 'change' }]
+  paymentMethodId: [{ required: true, message: '请选择收付款方式', trigger: 'change' }],
+  recordDesc: [{ required: true, message: '请输入收付款说明', trigger: 'blur' }]
 };
 
 const isViewMode = computed(() => dialog.mode === 'view');
 const currentRecordLabel = computed(() => (Number(paymentDialog.recordType) === 1 ? '收款' : '付款'));
+const dateFieldLabel = computed(() => `实际日期`);
+const amountFieldLabel = computed(() => `实际金额(元)`);
+const paymentMethodFieldLabel = computed(() => `${currentRecordLabel.value}方式`);
+const recordDescFieldLabel = computed(() => `${currentRecordLabel.value}说明`);
 const partyBLabel = computed(() => (Number(form.contractCategory) === 2 ? '实施单位' : '乙方单位'));
 const contactPersonLabel = computed(() => (Number(form.contractCategory) === 2 ? '分包负责人' : '业主联系人'));
 const contactPhoneLabel = computed(() => (Number(form.contractCategory) === 2 ? '分包联系电话' : '业主联系电话'));
@@ -921,7 +939,7 @@ const loadContractDetail = async (id) => {
 const loadDetailResources = async (contractId) => {
   const [paymentRes, attachmentRes] = await Promise.all([
     listContractPaymentRecord({ contractId, pageNum: 1, pageSize: 100 }),
-    getAttachmentList(form.attachmentOssIds)
+    getAttachmentList(contractId)
   ]);
   detailPaymentList.value = paymentRes.rows || [];
   attachmentList.value = attachmentRes;
@@ -1180,12 +1198,18 @@ const handleProjectManagerSelect = (users) => {
   form.projectManagerName = user?.nickName || user?.userName || '';
 };
 
-const getAttachmentList = async (ossIds) => {
-  if (!ossIds) {
+const getAttachmentList = async (contractId) => {
+  if (!contractId) {
     return [];
   }
-  const res = await listByIds(ossIds);
-  return res.data || [];
+  const res = await listFile({
+    pageNum: 1,
+    pageSize: 100,
+    businessType: 'co_contract',
+    businessId: contractId,
+    position: 1
+  });
+  return res.rows || [];
 };
 
 const previewAllAttachments = () => {
@@ -1194,8 +1218,8 @@ const previewAllAttachments = () => {
     return;
   }
   attachmentList.value.forEach((file) => {
-    if (file?.url) {
-      window.open(file.url, '_blank');
+    if (file?.fileUrl) {
+      window.open(file.fileUrl, '_blank');
     }
   });
 };
@@ -1279,15 +1303,19 @@ onMounted(async () => {
 .summary-card__icon.purple {
   background: linear-gradient(135deg, #7c3aed, #a855f7);
 }
+
 .summary-card__icon.cyan {
   background: linear-gradient(135deg, #06b6d4, #22d3ee);
 }
+
 .summary-card__icon.orange {
   background: linear-gradient(135deg, #fb7185, #f59e0b);
 }
+
 .summary-card__icon.green {
   background: linear-gradient(135deg, #86efac, #60a5fa);
 }
+
 .summary-card__icon.blue {
   background: linear-gradient(135deg, #94a3b8, #64748b);
 }
@@ -1418,6 +1446,48 @@ onMounted(async () => {
   border: 1px solid #ebeef5;
   border-radius: 8px;
   background: #fafafa;
+}
+
+.record-contract-card {
+  border: 1px solid #ebeef5;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #fff;
+}
+
+.record-contract-card__title {
+  padding: 14px 16px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #1f2937;
+  border-bottom: 1px solid #ebeef5;
+  background: #fafafa;
+}
+
+.record-contract-table {
+  width: calc(100% - 32px);
+  margin: 16px;
+  border-collapse: collapse;
+}
+
+.record-contract-table th,
+.record-contract-table td {
+  border: 1px solid #ebeef5;
+  padding: 12px 14px;
+  font-size: 14px;
+}
+
+.record-contract-table th {
+  width: 110px;
+  color: #475569;
+  font-weight: 600;
+  background: #f8fafc;
+  text-align: left;
+}
+
+.record-contract-table td {
+  color: #1f2937;
+  background: #fff;
 }
 
 .payment-summary__row {

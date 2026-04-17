@@ -62,6 +62,12 @@ public class CoContractPaymentRecordBo extends BaseEntity {
     private String voucherNo;
 
     /**
+     * 收/付款说明
+     */
+    @NotBlank(message = "收/付款说明不能为空", groups = { AddGroup.class, EditGroup.class })
+    private String recordDesc;
+
+    /**
      * 备注
      */
     private String remark;

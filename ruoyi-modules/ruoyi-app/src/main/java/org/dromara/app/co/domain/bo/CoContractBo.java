@@ -132,6 +132,11 @@ public class CoContractBo extends BaseEntity {
     private Date signDate;
 
     /**
+     * 合同附件ID串
+     */
+    private String attachmentOssIds;
+
+    /**
      * 备注
      */
     private String remark;

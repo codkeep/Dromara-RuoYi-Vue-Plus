@@ -61,6 +61,12 @@ public class SafeTaskExecuteVo implements Serializable {
     private String executeContent;
 
     /**
+     * 附件文件ID串
+     */
+    @ExcelProperty(value = "附件文件ID串")
+    private String attachmentFileIds;
+
+    /**
      * 记录状态 1:已执行 2:已提交 3:已作废
      */
     @ExcelProperty(value = "记录状态 1:已执行 2:已提交 3:已作废")

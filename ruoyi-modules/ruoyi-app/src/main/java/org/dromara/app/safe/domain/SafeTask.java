@@ -65,6 +65,11 @@ public class SafeTask extends TenantEntity {
     private Date lastExecuteTime;
 
     /**
+     * 模板文件ID串
+     */
+    private String templateFileIds;
+
+    /**
      * 备注
      */
     private String remark;

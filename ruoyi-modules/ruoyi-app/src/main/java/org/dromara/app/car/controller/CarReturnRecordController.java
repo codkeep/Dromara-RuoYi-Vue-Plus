@@ -69,6 +69,17 @@ public class CarReturnRecordController extends BaseController {
     }
 
     /**
+     * 打印还车记录文件下载
+     */
+    @SaCheckPermission("car:returnRecord:query")
+    @GetMapping("/print/{id}")
+    public void downloadPrintFile(@NotNull(message = "主键不能为空")
+                                  @PathVariable Long id,
+                                  HttpServletResponse response) throws Exception {
+        carReturnRecordService.downloadPrintFile(id, response);
+    }
+
+    /**
      * 新增还车登记
      */
     @SaCheckPermission("car:returnRecord:add")

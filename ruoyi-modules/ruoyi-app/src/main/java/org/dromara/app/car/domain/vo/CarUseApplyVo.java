@@ -48,6 +48,8 @@ public class CarUseApplyVo implements Serializable {
     @ExcelProperty(value = "申请用车单位ID")
     private Long applyVehicleDeptId;
 
+    private String applyVehicleDeptName;
+
     /**
      * 申请日期
      */
@@ -72,17 +74,23 @@ public class CarUseApplyVo implements Serializable {
     @ExcelProperty(value = "申请人ID")
     private Long applicantUserId;
 
+    private String applicantUserName;
+
     /**
      * 申请单位负责人ID
      */
     @ExcelProperty(value = "申请单位负责人ID")
     private Long applyDeptLeaderId;
 
+    private String applyDeptLeaderName;
+
     /**
      * 分管队领导ID
      */
     @ExcelProperty(value = "分管队领导ID")
     private Long branchLeaderId;
+
+    private String branchLeaderName;
 
     /**
      * 用车事由
@@ -96,11 +104,15 @@ public class CarUseApplyVo implements Serializable {
     @ExcelProperty(value = "派车部门ID")
     private Long dispatchDeptId;
 
+    private String dispatchDeptName;
+
     /**
      * 派车部门负责人审批人ID
      */
     @ExcelProperty(value = "派车部门负责人审批人ID")
     private Long dispatchApproverUserId;
+
+    private String dispatchApproverName;
 
     /**
      * 起止及途经地点
@@ -120,11 +132,21 @@ public class CarUseApplyVo implements Serializable {
     @ExcelProperty(value = "车辆ID")
     private Long vehicleId;
 
+    private String plateNo;
+
+    private String brandModel;
+
+    private Long vehicleTypeId;
+
     /**
      * 驾驶员ID
      */
     @ExcelProperty(value = "驾驶员ID")
     private Long driverUserId;
+
+    private String driverName;
+
+    private Date createTime;
 
     /**
      * 申请状态 1:待审批 2:已审批 3:已派车 4:已完成 5:已取消

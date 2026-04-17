@@ -55,6 +55,11 @@ public class EpEquipmentVo implements Serializable {
     private Long assetCategoryId;
 
     /**
+     * 资产类别名称
+     */
+    private String assetCategoryName;
+
+    /**
      * 规格型号
      */
     @ExcelProperty(value = "规格型号")
@@ -97,10 +102,20 @@ public class EpEquipmentVo implements Serializable {
     private Long custodyDeptId;
 
     /**
+     * 保管部门名称
+     */
+    private String custodyDeptName;
+
+    /**
      * 保管人ID
      */
     @ExcelProperty(value = "保管人ID")
     private Long custodianUserId;
+
+    /**
+     * 保管人名称
+     */
+    private String custodianUserName;
 
     /**
      * 报废操作人ID
@@ -109,10 +124,20 @@ public class EpEquipmentVo implements Serializable {
     private Long scrapOperatorUserId;
 
     /**
+     * 报废操作人名称
+     */
+    private String scrapOperatorUserName;
+
+    /**
      * 报废原因字典项ID
      */
     @ExcelProperty(value = "报废原因字典项ID")
     private Long scrapReasonId;
+
+    /**
+     * 创建时间
+     */
+    private Date createTime;
 
     /**
      * 报废说明

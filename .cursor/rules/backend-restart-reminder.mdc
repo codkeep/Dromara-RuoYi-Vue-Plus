@@ -1,0 +1,17 @@
+---
+description: Remind about backend restart before deep debugging backend changes
+globs: ruoyi-modules/**/*
+alwaysApply: false
+---
+
+# Backend Restart Reminder
+
+When working on backend-related files or debugging backend behavior:
+
+- If runtime behavior does not match recent code changes, first remind the user to confirm whether the backend service has been restarted.
+- Prioritize this reminder before proposing deeper code fixes, unless there is already clear proof the service was restarted.
+- Treat this as an early sanity check for Java code, mapper XML, backend config, and API linkage issues.
+
+Example prompt style:
+
+- "Please first confirm whether the backend has been restarted after the recent code change."

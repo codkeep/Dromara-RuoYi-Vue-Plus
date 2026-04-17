@@ -85,6 +85,7 @@ public class CoContractPaymentRecordServiceImpl implements ICoContractPaymentRec
         lqw.eq(bo.getActualAmount() != null, CoContractPaymentRecord::getActualAmount, bo.getActualAmount());
         lqw.eq(bo.getPaymentMethodId() != null, CoContractPaymentRecord::getPaymentMethodId, bo.getPaymentMethodId());
         lqw.eq(StringUtils.isNotBlank(bo.getVoucherNo()), CoContractPaymentRecord::getVoucherNo, bo.getVoucherNo());
+        lqw.like(StringUtils.isNotBlank(bo.getRecordDesc()), CoContractPaymentRecord::getRecordDesc, bo.getRecordDesc());
         return lqw;
     }
 
@@ -131,6 +132,7 @@ public class CoContractPaymentRecordServiceImpl implements ICoContractPaymentRec
         }
         entity.setActualAmount(entity.getActualAmount() == null ? BigDecimal.ZERO : entity.getActualAmount());
         entity.setVoucherNo(StringUtils.trim(entity.getVoucherNo()));
+        entity.setRecordDesc(StringUtils.trim(entity.getRecordDesc()));
         entity.setRemark(StringUtils.trim(entity.getRemark()));
     }
 

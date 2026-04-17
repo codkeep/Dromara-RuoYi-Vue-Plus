@@ -1,5 +1,6 @@
 package org.dromara.app.car.service;
 
+import jakarta.servlet.http.HttpServletResponse;
 import org.dromara.app.car.domain.vo.CarUseApplyVo;
 import org.dromara.app.car.domain.bo.CarUseApplyBo;
 import org.dromara.common.mybatis.core.page.TableDataInfo;
@@ -56,6 +57,14 @@ public interface ICarUseApplyService {
      * @return 是否修改成功
      */
     Boolean updateByBo(CarUseApplyBo bo);
+
+    /**
+     * 下载派车单
+     *
+     * @param id       主键
+     * @param response 响应
+     */
+    void downloadDispatchSheet(Long id, HttpServletResponse response) throws Exception;
 
     /**
      * 校验并批量删除出车申请信息

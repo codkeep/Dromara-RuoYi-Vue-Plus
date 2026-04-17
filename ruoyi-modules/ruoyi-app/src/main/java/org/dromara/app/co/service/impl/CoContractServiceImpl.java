@@ -22,6 +22,7 @@ import org.dromara.common.core.utils.MapstructUtils;
 import org.dromara.common.core.utils.StringUtils;
 import org.dromara.common.mybatis.core.page.PageQuery;
 import org.dromara.common.mybatis.core.page.TableDataInfo;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -49,10 +50,14 @@ import java.util.stream.Collectors;
 @Service
 public class CoContractServiceImpl implements ICoContractService {
 
+    private static final String CONTRACT_BUSINESS_TYPE = "co_contract";
+    private static final int CONTRACT_FILE_POSITION = 1;
+
     private final CoContractMapper baseMapper;
     private final CoContractPaymentRecordMapper coContractPaymentRecordMapper;
     private final CoRelatedPartyMapper coRelatedPartyMapper;
     private final PjProjectMapper pjProjectMapper;
+    private final JdbcTemplate jdbcTemplate;
 
     /**
      * 查询公司合同
@@ -178,6 +183,7 @@ public class CoContractServiceImpl implements ICoContractService {
         boolean flag = baseMapper.insert(add) > 0;
         if (flag) {
             bo.setId(add.getId());
+            bindContractFiles(add.getId(), bo.getAttachmentOssIds());
         }
         return flag;
     }
@@ -192,7 +198,11 @@ public class CoContractServiceImpl implements ICoContractService {
     public Boolean updateByBo(CoContractBo bo) {
         CoContract update = MapstructUtils.convert(bo, CoContract.class);
         validEntityBeforeSave(update);
-        return baseMapper.updateById(update) > 0;
+        boolean updated = baseMapper.updateById(update) > 0;
+        if (updated) {
+            bindContractFiles(bo.getId(), bo.getAttachmentOssIds());
+        }
+        return updated;
     }
 
     /**
@@ -234,6 +244,7 @@ public class CoContractServiceImpl implements ICoContractService {
                 throw new ServiceException("当前合同已存在收付款记录，无法删除");
             }
         }
+        clearContractFiles(ids);
         return baseMapper.deleteByIds(ids) > 0;
     }
 
@@ -375,6 +386,54 @@ public class CoContractServiceImpl implements ICoContractService {
             return BigDecimal.ZERO;
         }
         return value;
+    }
+
+    private void bindContractFiles(Long contractId, String attachmentOssIds) {
+        if (contractId == null) {
+            return;
+        }
+        jdbcTemplate.update(
+            "UPDATE sys_file SET business_type = NULL, business_id = NULL, position = NULL WHERE business_type = ? AND business_id = ?",
+            CONTRACT_BUSINESS_TYPE, contractId
+        );
+        for (Long fileId : parseFileIds(attachmentOssIds)) {
+            jdbcTemplate.update(
+                "UPDATE sys_file SET business_type = ?, business_id = ?, position = ? WHERE id = ?",
+                CONTRACT_BUSINESS_TYPE, contractId, CONTRACT_FILE_POSITION, fileId
+            );
+        }
+    }
+
+    private void clearContractFiles(Collection<Long> contractIds) {
+        if (contractIds == null || contractIds.isEmpty()) {
+            return;
+        }
+        String placeholders = contractIds.stream().map(id -> "?").collect(Collectors.joining(","));
+        List<Object> params = new ArrayList<>();
+        params.add(CONTRACT_BUSINESS_TYPE);
+        params.addAll(contractIds);
+        jdbcTemplate.update(
+            "UPDATE sys_file SET business_type = NULL, business_id = NULL, position = NULL WHERE business_type = ? AND business_id IN (" + placeholders + ")",
+            params.toArray()
+        );
+    }
+
+    private List<Long> parseFileIds(String rawIds) {
+        if (StringUtils.isBlank(rawIds)) {
+            return List.of();
+        }
+        List<Long> ids = new ArrayList<>();
+        for (String segment : rawIds.split(",")) {
+            if (StringUtils.isBlank(segment)) {
+                continue;
+            }
+            try {
+                ids.add(Long.parseLong(segment.trim()));
+            } catch (NumberFormatException ignored) {
+                // ignore illegal id
+            }
+        }
+        return ids;
     }
 
     private static final class PaymentSummary {

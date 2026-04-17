@@ -60,6 +60,11 @@ public class CoContractPaymentRecord extends TenantEntity {
     private String voucherNo;
 
     /**
+     * 收/付款说明
+     */
+    private String recordDesc;
+
+    /**
      * 备注
      */
     private String remark;

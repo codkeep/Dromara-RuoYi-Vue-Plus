@@ -104,6 +104,11 @@ public class CarReturnRecordBo extends BaseEntity {
     private Long returnUserId;
 
     /**
+     * 附件文件ID串
+     */
+    private String attachmentFileIds;
+
+    /**
      * 损坏描述
      */
     private String damageDesc;

@@ -1,24 +1,30 @@
 package org.dromara.app.car.service.impl;
 
-import org.dromara.common.core.utils.MapstructUtils;
-import org.dromara.common.core.utils.StringUtils;
-import org.dromara.common.mybatis.core.page.TableDataInfo;
-import org.dromara.common.mybatis.core.page.PageQuery;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Service;
+import org.dromara.app.car.domain.CarVehicle;
 import org.dromara.app.car.domain.bo.CarVehicleBo;
 import org.dromara.app.car.domain.vo.CarVehicleVo;
-import org.dromara.app.car.domain.CarVehicle;
 import org.dromara.app.car.mapper.CarVehicleMapper;
 import org.dromara.app.car.service.ICarVehicleService;
+import org.dromara.common.core.utils.MapstructUtils;
+import org.dromara.common.core.utils.StringUtils;
+import org.dromara.common.mybatis.core.page.PageQuery;
+import org.dromara.common.mybatis.core.page.TableDataInfo;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Service;
 
+import java.util.Collection;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Collection;
+import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * 车辆主Service业务层处理
@@ -32,6 +38,7 @@ import java.util.Collection;
 public class CarVehicleServiceImpl implements ICarVehicleService {
 
     private final CarVehicleMapper baseMapper;
+    private final JdbcTemplate jdbcTemplate;
 
     /**
      * 查询车辆主
@@ -41,7 +48,9 @@ public class CarVehicleServiceImpl implements ICarVehicleService {
      */
     @Override
     public CarVehicleVo queryById(Long id){
-        return baseMapper.selectVoById(id);
+        CarVehicleVo vo = baseMapper.selectVoById(id);
+        enrichVehicles(vo == null ? Collections.emptyList() : List.of(vo));
+        return vo;
     }
 
     /**
@@ -55,6 +64,7 @@ public class CarVehicleServiceImpl implements ICarVehicleService {
     public TableDataInfo<CarVehicleVo> queryPageList(CarVehicleBo bo, PageQuery pageQuery) {
         LambdaQueryWrapper<CarVehicle> lqw = buildQueryWrapper(bo);
         Page<CarVehicleVo> result = baseMapper.selectVoPage(pageQuery.build(), lqw);
+        enrichVehicles(result.getRecords());
         return TableDataInfo.build(result);
     }
 
@@ -67,7 +77,9 @@ public class CarVehicleServiceImpl implements ICarVehicleService {
     @Override
     public List<CarVehicleVo> queryList(CarVehicleBo bo) {
         LambdaQueryWrapper<CarVehicle> lqw = buildQueryWrapper(bo);
-        return baseMapper.selectVoList(lqw);
+        List<CarVehicleVo> list = baseMapper.selectVoList(lqw);
+        enrichVehicles(list);
+        return list;
     }
 
     private LambdaQueryWrapper<CarVehicle> buildQueryWrapper(CarVehicleBo bo) {
@@ -75,7 +87,7 @@ public class CarVehicleServiceImpl implements ICarVehicleService {
         LambdaQueryWrapper<CarVehicle> lqw = Wrappers.lambdaQuery();
         lqw.orderByAsc(CarVehicle::getId);
         lqw.eq(StringUtils.isNotBlank(bo.getPlateNo()), CarVehicle::getPlateNo, bo.getPlateNo());
-        lqw.eq(StringUtils.isNotBlank(bo.getBrandModel()), CarVehicle::getBrandModel, bo.getBrandModel());
+        lqw.like(StringUtils.isNotBlank(bo.getBrandModel()), CarVehicle::getBrandModel, bo.getBrandModel());
         lqw.eq(bo.getVehicleTypeId() != null, CarVehicle::getVehicleTypeId, bo.getVehicleTypeId());
         lqw.eq(bo.getFuelTypeId() != null, CarVehicle::getFuelTypeId, bo.getFuelTypeId());
         lqw.eq(bo.getPurchaseDate() != null, CarVehicle::getPurchaseDate, bo.getPurchaseDate());
@@ -143,5 +155,28 @@ public class CarVehicleServiceImpl implements ICarVehicleService {
             //TODO 做一些业务上的校验,判断是否需要校验
         }
         return baseMapper.deleteByIds(ids) > 0;
+    }
+
+    private void enrichVehicles(List<CarVehicleVo> list) {
+        if (list == null || list.isEmpty()) {
+            return;
+        }
+        Set<Long> deptIds = list.stream().map(CarVehicleVo::getUseDeptId).filter(Objects::nonNull).collect(Collectors.toSet());
+        if (deptIds.isEmpty()) {
+            return;
+        }
+        String placeholders = deptIds.stream().map(id -> "?").collect(Collectors.joining(","));
+        List<Map<String, Object>> rows = jdbcTemplate.queryForList(
+            "SELECT dept_id, dept_name FROM sys_dept WHERE dept_id IN (" + placeholders + ")",
+            deptIds.toArray()
+        );
+        Map<Long, String> deptMap = new LinkedHashMap<>();
+        for (Map<String, Object> row : rows) {
+            Object id = row.get("dept_id");
+            if (id instanceof Number number) {
+                deptMap.put(number.longValue(), String.valueOf(row.get("dept_name")));
+            }
+        }
+        list.forEach(item -> item.setUseDeptName(deptMap.getOrDefault(item.getUseDeptId(), "-")));
     }
 }

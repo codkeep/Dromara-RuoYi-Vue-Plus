@@ -105,6 +105,12 @@ public class CarReturnRecord extends TenantEntity {
     private Long returnUserId;
 
     /**
+     * 附件文件ID串
+     */
+    @TableField(exist = false)
+    private String attachmentFileIds;
+
+    /**
      * 损坏描述
      */
     private String damageDesc;
